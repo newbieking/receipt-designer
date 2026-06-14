@@ -1,0 +1,119 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { buildPrintTask, previewPrint, directPrint } from '@/utils/printTaskBuilder'
+import type { LayoutItem, PrintSettings } from '@/types'
+import { defaultPrintSettings } from '@/types'
+
+const mockLayout: LayoutItem[] = [
+  { id: '1', type: 'text', props: { content: 'Test', fontSize: 14, color: '#000', align: 'left', bold: false, marginTop: 0, marginBottom: 0 }, visible: true },
+]
+
+const testSettings: PrintSettings = {
+  ...defaultPrintSettings,
+  printerName: 'HP Printer',
+  paperWidth: 80,
+  paperHeight: 150,
+  orientation: 0,
+  marginTop: 10,
+  marginBottom: 10,
+  marginLeft: 5,
+  marginRight: 5,
+  copies: 2,
+  remotePreview: false,
+}
+
+describe('printTaskBuilder', () => {
+  beforeEach(() => {
+    delete (window as any).LODOP
+  })
+
+  it('returns false when CLODOP not available', () => {
+    expect(buildPrintTask(mockLayout, testSettings, 80)).toBe(false)
+    expect(previewPrint(mockLayout, testSettings, 80)).toBe(false)
+    expect(directPrint(mockLayout, testSettings, 80)).toBe(false)
+  })
+
+  it('calls CLODOP API sequence correctly for buildPrintTask', () => {
+    const calls: string[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: (name: string) => { calls.push(`PRINT_INIT:${name}`) },
+      SET_PRINT_PAGESIZE: (orient: number, w: number, h: number, name: string) => {
+        calls.push(`SET_PRINT_PAGESIZE:${orient}:${w}:${h}`)
+      },
+      SET_PRINT_COPIES: (n: number) => { calls.push(`SET_PRINT_COPIES:${n}`) },
+      SET_PRINTER_INDEX: (name: string) => { calls.push(`SET_PRINTER_INDEX:${name}`) },
+      ADD_PRINT_HTM: (...args: any[]) => { calls.push(`ADD_PRINT_HTM`) },
+      PREVIEW: () => { calls.push('PREVIEW') },
+      PRINT: () => { calls.push('PRINT') },
+    }
+
+    const result = buildPrintTask(mockLayout, testSettings, 80)
+    expect(result).toBe(true)
+    expect(calls[0]).toBe('PRINT_INIT:receipt-designer-task')
+    expect(calls[1]).toBe('SET_PRINT_PAGESIZE:0:80:150')
+    expect(calls[2]).toBe('SET_PRINT_COPIES:2')
+    expect(calls[3]).toBe('SET_PRINTER_INDEX:HP Printer')
+    expect(calls[4]).toBe('ADD_PRINT_HTM')
+  })
+
+  it('calls PREVIEW() for standard preview', () => {
+    const calls: string[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: () => {},
+      SET_PRINT_PAGESIZE: () => {},
+      SET_PRINT_COPIES: () => {},
+      SET_PRINTER_INDEX: () => {},
+      ADD_PRINT_HTM: () => {},
+      PREVIEW: (mode?: number) => { calls.push(`PREVIEW:${mode}`) },
+    }
+
+    previewPrint(mockLayout, { ...testSettings, remotePreview: false }, 80)
+    expect(calls[0]).toBe('PREVIEW:undefined')
+  })
+
+  it('calls PREVIEW(1) for remote preview', () => {
+    const calls: string[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: () => {},
+      SET_PRINT_PAGESIZE: () => {},
+      SET_PRINT_COPIES: () => {},
+      SET_PRINTER_INDEX: () => {},
+      ADD_PRINT_HTM: () => {},
+      PREVIEW: (mode?: number) => { calls.push(`PREVIEW:${mode}`) },
+    }
+
+    previewPrint(mockLayout, { ...testSettings, remotePreview: true }, 80)
+    expect(calls[0]).toBe('PREVIEW:1')
+  })
+
+  it('calls PRINT() for direct print', () => {
+    const calls: string[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: () => {},
+      SET_PRINT_PAGESIZE: () => {},
+      SET_PRINT_COPIES: () => {},
+      SET_PRINTER_INDEX: () => {},
+      ADD_PRINT_HTM: () => {},
+      PRINT: () => { calls.push('PRINT') },
+    }
+
+    directPrint(mockLayout, testSettings, 80)
+    expect(calls[0]).toBe('PRINT')
+  })
+
+  it('passes correct margins to ADD_PRINT_HTM', () => {
+    let receivedArgs: any[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: () => {},
+      SET_PRINT_PAGESIZE: () => {},
+      SET_PRINT_COPIES: () => {},
+      SET_PRINTER_INDEX: () => {},
+      ADD_PRINT_HTM: (...args: any[]) => { receivedArgs = args },
+    }
+
+    buildPrintTask(mockLayout, testSettings, 80)
+    expect(receivedArgs[0]).toBe('10mm')   // top margin
+    expect(receivedArgs[1]).toBe('5mm')    // left margin
+    expect(receivedArgs[2]).toBe('70mm')   // width = 80 - 5 - 5
+    expect(receivedArgs[3]).toBe('BottomMargin:10mm')
+  })
+})
