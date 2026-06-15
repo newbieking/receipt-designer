@@ -7,6 +7,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   update: [props: Record<string, any>]
+  delete: []
 }>()
 
 function update(key: string, value: any) {
@@ -22,11 +23,19 @@ function update(key: string, value: any) {
     </label>
     <label class="field">
       <span class="label">字号</span>
-      <input type="number" :value="item.props.fontSize" min="8" max="72" @input="update('fontSize', Number(($event.target as HTMLInputElement).value))" />
+      <select :value="item.props.fontSize" @change="update('fontSize', Number(($event.target as HTMLSelectElement).value))">
+        <option :value="12">正常 (12px)</option>
+        <option :value="16">中号 (16px)</option>
+        <option :value="20">大 (20px)</option>
+        <option :value="24">加大 (24px)</option>
+      </select>
     </label>
     <label class="field">
       <span class="label">颜色</span>
-      <input type="color" :value="item.props.color" @input="update('color', ($event.target as HTMLInputElement).value)" />
+      <select :value="item.props.color" @change="update('color', ($event.target as HTMLSelectElement).value)">
+        <option value="#000000">黑色</option>
+        <option value="#ff0000">红色</option>
+      </select>
     </label>
     <label class="field">
       <span class="label">对齐方式</span>
@@ -41,6 +50,10 @@ function update(key: string, value: any) {
       <input type="checkbox" :checked="item.props.bold" @change="update('bold', ($event.target as HTMLInputElement).checked)" />
     </label>
     <label class="field">
+      <span class="label">反转底色</span>
+      <input type="checkbox" :checked="item.props.inverseColor" @change="update('inverseColor', ($event.target as HTMLInputElement).checked)" />
+    </label>
+    <label class="field">
       <span class="label">上边距 (px)</span>
       <input type="number" :value="item.props.marginTop" min="0" max="100" @input="update('marginTop', Number(($event.target as HTMLInputElement).value))" />
     </label>
@@ -48,40 +61,16 @@ function update(key: string, value: any) {
       <span class="label">下边距 (px)</span>
       <input type="number" :value="item.props.marginBottom" min="0" max="100" @input="update('marginBottom', Number(($event.target as HTMLInputElement).value))" />
     </label>
+    <button class="btn-delete" @click="$emit('delete')">删除该行</button>
   </div>
 </template>
 
 <style scoped>
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.label {
-  font-size: 12px;
-  color: #666;
-  font-weight: 500;
-}
-
-input,
-select,
-textarea {
-  padding: 6px 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 13px;
-}
-
-input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  align-self: flex-start;
-}
+.editor { display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.label { font-size: 12px; color: #666; font-weight: 500; }
+input, select, textarea { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+input[type='checkbox'] { width: 18px; height: 18px; align-self: flex-start; }
+.btn-delete { padding: 8px; background: #ffebee; color: #e53935; border: 1px solid #ffcdd2; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 4px; }
+.btn-delete:hover { background: #ffcdd2; }
 </style>

@@ -20,10 +20,6 @@ export function buildPrintTask(
     '',
   )
 
-  if (printSettings.copies > 1) {
-    LODOP.SET_PRINT_COPIES(printSettings.copies)
-  }
-
   if (printSettings.printerName) {
     LODOP.SET_PRINTER_INDEX(printSettings.printerName)
   }
@@ -38,6 +34,10 @@ export function buildPrintTask(
     'BottomMargin:' + printSettings.marginBottom + 'mm',
     html,
   )
+
+  if (printSettings.copies > 1) {
+    LODOP.SET_PRINT_COPIES(printSettings.copies)
+  }
 
   return true
 }

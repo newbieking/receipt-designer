@@ -11,7 +11,8 @@ describe('useDragAndDrop', () => {
     const dd = useDragAndDrop()
     expect(dd.isDragging.value).toBe(false)
     expect(dd.fieldType.value).toBeNull()
-    expect(dd.insertIndex.value).toBeNull()
+    expect(dd.insertRow.value).toBeNull()
+    expect(dd.insertCol.value).toBeNull()
   })
 
   it('starts library drag with correct state', () => {
@@ -59,7 +60,8 @@ describe('useDragAndDrop', () => {
     expect(dd.isDragging.value).toBe(false)
     expect(dd.fieldType.value).toBeNull()
     expect(dd.sourceIndex.value).toBeNull()
-    expect(dd.insertIndex.value).toBeNull()
+    expect(dd.insertRow.value).toBeNull()
+    expect(dd.insertCol.value).toBeNull()
     expect(dd.guideLineTop.value).toBeNull()
   })
 })

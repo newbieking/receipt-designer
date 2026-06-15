@@ -1,14 +1,26 @@
-export type FieldType = 'text' | 'divider' | 'toggle' | 'image' | 'itemList'
+export type FieldType = 'text' | 'kv' | 'maskedKv' | 'divider' | 'image' | 'qrcode' | 'table' | 'kvList'
+
+export type FieldValueData = Record<string, string | number>
 
 export interface LayoutItem {
   id: string
   type: FieldType
   props: Record<string, any>
   visible: boolean
+  rowId?: string
+  widthRatio?: number
 }
+
+export interface LayoutRow {
+  rowId: string | null
+  items: LayoutItem[]
+}
+
+export type PaperType = 'receipt' | 'A4' | 'A5' | 'third'
 
 export interface PrintSettings {
   printerName: string
+  paperType: PaperType
   paperWidth: number
   paperHeight: number
   orientation: 0 | 1
@@ -22,6 +34,7 @@ export interface PrintSettings {
 
 export const defaultPrintSettings: PrintSettings = {
   printerName: '',
+  paperType: 'receipt',
   paperWidth: 80,
   paperHeight: 150,
   orientation: 0,
@@ -67,11 +80,22 @@ export interface ConfigField {
   default: any
 }
 
+export interface TableColumn {
+  key: string
+  label: string
+  visible: boolean
+}
+
+export interface KvListItem {
+  label: string
+  valueKey: string
+}
+
 export interface FieldRegistration {
   type: FieldType
   label: string
   icon?: string
   defaultProps: Record<string, any>
   configSchema: ConfigField[]
-  toInlineHTML: (props: Record<string, any>) => string
+  toInlineHTML: (props: Record<string, any>, data?: FieldValueData) => string
 }

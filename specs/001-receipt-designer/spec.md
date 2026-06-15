@@ -13,16 +13,18 @@
 ### User Story 1 - Design a Receipt from Scratch (Priority: P1)
 
 A restaurant owner opens the receipt designer for the first time.
-They see a three-panel layout: a field library on the left, a live
-receipt preview in the center, and an empty property panel on the
-right. They drag the "Store Name" field from the library into the
-preview area, see a blue dashed guide line indicating the insertion
-position, and drop it. The field appears in the preview. They click
-the field, edit the store name text, change the font size and
-alignment in the property panel, and see the preview update in
-real time. They continue adding fields (divider line, order time,
-payment amount, item list) until the receipt layout matches their
-needs.
+They see a three-panel layout: a field library on the left (grouped
+by business category: 基础信息, 菜品信息, 结算信息, 底栏, 其他),
+a live receipt preview in the center, and an empty property panel
+on the right. They drag "店铺名称" from the 基础信息 group into
+the preview area, see a blue dashed guide line indicating the
+insertion position, and drop it. The field appears in the preview
+with the pre-configured store name "川味小馆". They click the
+field and change the font size to large in the property panel.
+They continue adding fields: "下单时间" (displays "2026-06-15
+12:30:45" as mock data), a "分割线", "预定人电话" (displays
+"138****1234" with masking enabled), "菜品" table, "应付信息"
+kvList, "发票二维码", until the receipt layout matches their needs.
 
 **Why this priority**: This is the core value proposition — without
 the ability to design a receipt by dragging and configuring fields,
@@ -36,18 +38,22 @@ the changes.
 **Acceptance Scenarios**:
 
 1. **Given** the designer is open with a default preview, **When**
-   the user drags a "Store Name" field from the left library and
-   drops it in the preview area, **Then** the field appears at the
-   dropped position with default styling.
+   the user drags "店铺名称" from the 基础信息 group and drops
+   it in the preview area, **Then** the field appears at the
+   dropped position with pre-configured business defaults (e.g.,
+   content "川味小馆", font size 16, bold, center aligned).
 2. **Given** a field is placed in the preview, **When** the user
    clicks the field, **Then** the right panel displays all editable
-   properties for that field type.
-3. **Given** the property panel is showing for a text field, **When**
-   the user changes the font size, **Then** the preview immediately
-   reflects the new font size.
+   properties for that field's base type (e.g., KV fields show
+   label, value key selector, font size, color, alignment).
+3. **Given** the property panel is showing for "下单时间" (a KV
+   field bound to `orderTime`), **When** the user views the
+   preview, **Then** the preview displays the mock value
+   "2026-06-15 12:30:45" instead of a placeholder.
 4. **Given** the user drags a field over the preview area, **When**
-   the cursor is between two existing fields, **Then** a blue dashed
-   horizontal guide line appears at the potential insertion position.
+   the cursor is between two existing fields, **Then** a blue
+   dashed horizontal guide line appears at the potential insertion
+   position.
 5. **Given** the user drags a field over the preview area, **When**
    the cursor is outside any valid insertion zone, **Then** no guide
    line is shown and dropping has no effect.
@@ -86,33 +92,34 @@ changes correctly with guide line feedback during the drag.
 
 ---
 
-### User Story 3 - Configure the Item List Block (Priority: P2)
+### User Story 3 - Configure the Table Block (Priority: P2)
 
-The restaurant owner adds a "Product List" block to the receipt.
-This is a special field that represents the order items table. In
-the property panel, they see a list of sub-fields (product name,
-unit price, quantity, subtotal) with toggles to show/hide each
-and drag handles to reorder them. They hide "subtotal" and move
-"quantity" above "unit price". The preview shows the item list
-with the configured columns in the chosen order.
+The restaurant owner adds a "Table" field to the receipt. This is
+a special field that represents the order items table. In the
+property panel, they see a list of configurable columns (product
+name, unit price, quantity, subtotal) with toggles to show/hide
+each and drag handles to reorder them. They hide "subtotal" and
+move "quantity" above "unit price". The preview shows the table
+with the configured columns in the chosen order, populated with
+mock sample data (fixed dishes).
 
-**Why this priority**: The item list is the most complex field type
+**Why this priority**: The table is the most complex field type
 and is essential for restaurant receipts, but it builds on the
 core drag-and-drop and property editing from P1 stories.
 
-**Independent Test**: Can be tested by adding an item list block,
-toggling sub-field visibility, reordering sub-fields, and
-verifying the preview matches the configuration.
+**Independent Test**: Can be tested by adding a Table field,
+toggling column visibility, reordering columns, and verifying
+the preview matches the configuration with mock data.
 
 **Acceptance Scenarios**:
 
-1. **Given** an item list block is in the preview, **When** the user
-   clicks it, **Then** the property panel shows sub-field
+1. **Given** a Table field is in the preview, **When** the user
+   clicks it, **Then** the property panel shows column
    configuration with show/hide toggles and drag handles.
-2. **Given** the item list shows product name, unit price, quantity,
-   and subtotal, **When** the user toggles subtotal off, **Then**
-   the subtotal column disappears from the preview.
-3. **Given** the item list sub-fields are in default order, **When**
+2. **Given** the Table shows product name, unit price, quantity,
+   and subtotal columns, **When** the user toggles subtotal off,
+   **Then** the subtotal column disappears from the preview.
+3. **Given** the Table columns are in default order, **When**
    the user drags "quantity" above "product name", **Then** the
    preview reorders the columns accordingly.
 
@@ -160,8 +167,11 @@ the page, and verifying all changes persist.
 After designing the receipt, the owner clicks "Save & Preview Print".
 The system generates a pure HTML string with all styles as inline
 style attributes. The HTML contains no `<style>` tags, no `class`
-attributes, and no external dependencies. The generated HTML is
-passed to the CLODOP printing library for preview and printing.
+attributes, and no external dependencies. KV and MaskedKV fields
+render their mock data values in the exported HTML. The generated
+HTML is passed to the CLODOP printing library for preview and
+printing. At integration time, the host application can inject
+real business data via the `data` parameter to replace mock values.
 
 **Why this priority**: Print export is the ultimate deliverable but
 depends on all design functionality being complete first.
@@ -232,13 +242,12 @@ API calls can be verified via mock/spy.
 - What happens when the user drags a field from the library but
   drops it outside the preview area? → The drag is cancelled; no
   field is added.
-- What happens when the user tries to add a duplicate of a
-  non-repeatable field (e.g., a second store name)? → The system
-  allows it (fields can be repeated unless explicitly restricted).
-- What happens when localStorage is full or unavailable? → The
-  system shows an error notification; the user can still design
-  but cannot save until storage is freed.
-- What happens when the user pastes a very long text into a text
+- What happens when a KV field's `valueKey` has no matching mock
+  data? → The raw key string is displayed as the value.
+- What happens when a MaskedKV field's value is too short to
+  mask (less than 8 characters)? → The value is displayed as-is
+  without masking.
+- What happens when the user pastes a very long text into a TEXT
   field? → The text wraps within the receipt width constraints.
 - What happens when an image URL is invalid or unreachable? → The
   preview shows a placeholder; the exported HTML includes the URL
@@ -246,6 +255,12 @@ API calls can be verified via mock/spy.
 - What happens when the user opens the designer on a mobile
   device? → The three-panel layout does not adapt to mobile; this
   is a desktop-only tool.
+- What happens when a QRCode field's content key resolves to a
+  very long string? → The QR code adapts its complexity; the
+  fixed-size display may become harder to scan.
+- What happens when localStorage is full or unavailable? → The
+  system shows an error notification; the user can still design
+  but cannot save until storage is freed.
 
 ## Clarifications
 
@@ -298,8 +313,13 @@ API calls can be verified via mock/spy.
 
 - **FR-001**: System MUST display a three-panel layout: left field
   library, center receipt preview, right property editor.
-- **FR-002**: The left panel MUST group available fields by type
-  (editable content, layout-only, toggle-only, images, item list).
+- **FR-002**: The left panel MUST display business field components
+  grouped by business category (基础信息, 菜品信息, 结算信息,
+  底栏, 其他). Each business field is a pre-configured instance
+  of a base component type with business-specific defaults.
+  Base component types (TEXT, KV, MaskedKV, Divider, Image,
+  QRCode, Table, KVList) are implementation details NOT directly
+  exposed to users in the field library.
 - **FR-003**: The center panel MUST display a live preview of the
   receipt as it will appear when printed, using vertical layout
   where each component occupies one row.
@@ -309,24 +329,201 @@ API calls can be verified via mock/spy.
 
 #### Field Types and Properties
 
-- **FR-005**: System MUST support "editable content" fields (e.g.,
-  store name, custom notes) with properties: text content, font
-  size, color, alignment, bold, and margin.
-- **FR-006**: System MUST support "layout-only" fields (e.g.,
-  divider line) with properties: line width, color, top margin,
-  and bottom margin.
-- **FR-007**: System MUST support "toggle-only" fields (e.g.,
-  transaction number, payment amount, order time) with a single
-  property: visible/hidden toggle.
-- **FR-008**: System MUST support "image" fields (e.g., store logo)
-  with properties: image source (URL or base64), width, and height.
-  In the exported HTML, images MUST use `<img src="...">` with
-  inline `width` and `height` styles.
-- **FR-009**: System MUST support an "item list" block with
-  configurable sub-fields (product name, unit price, quantity,
-  subtotal), each with show/hide toggle, and support drag-to-reorder
-  for sub-field ordering. The preview MUST display mock sample data
-  (fixed dishes) for design-time visualization.
+All field types share common base properties: `marginTop`,
+`marginBottom`, and `visible` (show/hide toggle).
+
+- **FR-005**: System MUST support **TEXT** fields for static text
+  content (e.g., store name, phone number, thank-you message).
+  Properties: text content, font size (four presets: normal 12px,
+  medium 16px, large 20px, extra-large 24px), alignment (left,
+  center, right), bold toggle, inverse color toggle (swap text and
+  background colors), color selection (black or red), top margin,
+  bottom margin, and a delete action button.
+
+- **FR-006**: System MUST support **KV** (Key-Value) fields for
+  displaying dynamic business data. Properties: label (key name,
+  e.g., "下单时间"), value key (binds to a data source parameter),
+  font size (same four presets as TEXT), alignment, bold toggle,
+  inverse color toggle, color selection (black or red), top margin,
+  bottom margin. The KV field MUST accept a `valueKey` parameter
+  that maps to a data source for rendering the value.
+
+- **FR-007**: System MUST support **MaskedKV** fields — an extension
+  of KV fields with an additional "masked" toggle. When masking is
+  enabled, the value MUST be partially hidden (e.g., phone number
+  "13812341234" displays as "138****1234"). MaskedKV fields share
+  all KV properties plus the masked toggle.
+
+- **FR-008**: System MUST support **Divider** fields for visual
+  separation. Properties: line width, line color, line style
+  (solid, dashed, dotted), top margin, bottom margin.
+
+- **FR-009**: System MUST support **Image** fields (e.g., store
+  logo). Properties: image source (URL, base64, or file upload),
+  stretch toggle (fill receipt width), color selection (black or
+  red, for monochrome printing), and a delete action button. In
+  the exported HTML, images MUST use `<img src="...">` with inline
+  styles.
+
+- **FR-009a**: System MUST support **QRCode** fields for displaying
+  QR codes. Properties: size (dropdown: 30×30, 40×40, 50×50,
+  60×60 pixels), content key (binds to a data source parameter
+  for QR code content). The preview MUST render a placeholder QR
+  code pattern; actual QR code rendering occurs at print time.
+
+- **FR-009b**: System MUST support **Table** fields for tabular
+  data display (e.g., order items). Properties: configurable
+  column list where each column is a selectable base field
+  component (name, price, quantity, subtotal), show/hide toggle
+  per column, drag-to-reorder columns. The preview MUST display
+  mock sample data for design-time visualization.
+
+- **FR-009c**: System MUST support **KVList** fields — an ordered
+  list of KV components for displaying multiple key-value pairs
+  as a group. Properties: ordered list of KV sub-items, each with
+  its own label and value key. The preview MUST display mock data
+  for all sub-items.
+
+#### Parameter Injection
+
+- **FR-022a**: System MUST maintain a centralized mock data source
+  (`mockDataSources`) mapping data keys to realistic sample values
+  for design-time preview. Keys MUST include: `transactionNo`,
+  `orderTime`, `totalAmount`, `paymentMethod`, `tableNo`,
+  `guestCount`, `cashier`, `orderNo`, `phone`, `remark`,
+  `storeName`, `storeAddress`, and other common receipt data fields.
+
+- **FR-022b**: Fields with a `valueKey` property (KV, MaskedKV,
+  QRCode) MUST resolve their display value from the mock data
+  source during design-time preview. If no matching key is found,
+  the raw key string or a placeholder MUST be displayed.
+
+- **FR-022c**: The `generatePrintHTML` function MUST accept an
+  optional `data` parameter (`FieldValueData`) for injecting real
+  business data at export/print time. When provided, real data
+  values MUST take precedence over mock data values.
+
+- **FR-022d**: MaskedKV fields MUST implement a masking algorithm
+  that preserves the first 3 and last 4 characters of a value,
+  replacing middle characters with `*` (e.g., "13812341234" →
+  "138****1234"). Values shorter than 8 characters MUST be
+  displayed as-is when masking is enabled.
+
+#### Business Field Component Layer
+
+- **FR-038**: System MUST maintain a business field template
+  registry (`business-fields.ts`) that defines pre-configured
+  business-specific fields. Each entry specifies a unique `key`,
+  display `label`, base component `type`, business `group`, and
+  `defaultProps` appropriate for that business scenario.
+
+- **FR-038a**: The field library MUST display business field
+  components organized into the following groups:
+  - **基础信息**: 票据名称(TEXT), 店铺名称(TEXT), 桌号(KV),
+    预定人电话(MaskedKV), 预定人姓名(MaskedKV), 人数(KV),
+    类型(KV), 结账时间(KV), 收银员(KV), 会员(MaskedKV),
+    单号(KV), 开台备注(KV), 订单来源(KV)
+  - **菜品信息**: 菜品(Table), 菜品备注(KV), 数量合计(KV),
+    订单价格(KVList), 已退菜品(Table)
+  - **结算信息**: 应付信息(KVList), 支付信息(KVList),
+    挂账详情(KVList)
+  - **底栏**: 下单人(KV), 下单时间(KV), 打印人(KV),
+    打印时间(KV), 发票二维码(QRCode), 门店地址(KV),
+    门店电话(KV), 订单详情二维码(QRCode)
+  - **其他**: 分割线(Divider), 自定义文字(TEXT),
+    自定义图片(Image)
+
+- **FR-038b**: Dragging a business field from the library into
+  the preview MUST create a new field with the base type and
+  pre-configured `defaultProps` from the business field definition.
+  Users can then customize properties via the property editor.
+
+- **FR-038c**: Double-clicking a business field in the library
+  MUST add it to the end of the current layout with its default
+  properties.
+
+- **FR-038d**: Developers MUST be able to extend the business
+  field registry by adding new entries to `business-fields.ts`
+  without modifying any rendering or editor components. The base
+  component types provide the rendering engine; business fields
+  only provide configuration.
+
+#### Inline Row Layout
+
+- **FR-039**: System MUST support placing multiple field components
+  on the same horizontal row. Fields sharing a row are rendered
+  side-by-side using flex layout.
+
+- **FR-039a**: Users MUST be able to drag a field onto an existing
+  field's left half to insert it before that field on the same
+  row, or onto the right half to insert it after. A vertical blue
+  dashed guide line MUST appear at the horizontal insertion point.
+  This applies to ALL rows regardless of how many fields they
+  currently contain — including single-field rows. When the
+  cursor is vertically within a field's bounds AND horizontally
+  to the left or right of its midpoint, the system MUST show a
+  vertical guide line and treat the drop as a same-row insertion.
+
+- **FR-039b**: Users MUST be able to drag a field from one row to
+  another row. When dragging between rows, a horizontal guide
+  line (as in FR-011) indicates the target row position.
+
+- **FR-039c**: Each `LayoutItem` MUST have an optional `rowId`
+  property. Items sharing the same `rowId` are rendered on the
+  same row. Items without a `rowId` occupy a full row alone.
+  This is backward-compatible with existing templates.
+
+- **FR-039d**: When multiple fields are on the same row, the row
+  MUST render as a flex container (`display: flex`). Each field
+  occupies a flex child with proportional width.
+
+- **FR-039e**: The exported HTML MUST reflect the same row layout:
+  fields sharing a row MUST be wrapped in a `<div
+  style="display:flex;">` container, each field in a `<div
+  style="flex:N;">` child.
+
+- **FR-039f**: Dragging a field out of a multi-field row (to make
+  it a standalone row or join another row) MUST be supported. If
+  a field is the last one in its row after removal, the row
+  container is dissolved and the remaining field becomes standalone.
+
+#### Width Ratio
+
+- **FR-040**: Each field component MUST have a `widthRatio`
+  property (default: 1) that controls its proportional width
+  when sharing a row with other fields.
+
+- **FR-040a**: When fields on the same row all have
+  `widthRatio: 1`, they MUST split the row width equally (e.g.,
+  2 fields → 50% each, 3 fields → 33.3% each).
+
+- **FR-040b**: Users MUST be able to customize `widthRatio` via
+  the property editor panel. The property MUST be a positive
+  number (minimum 0.5, step 0.5). Example: `widthRatio: 2`
+  alongside `widthRatio: 1` means the first field takes 2/3 of
+  the row width.
+
+- **FR-040c**: `widthRatio` only takes effect when the field is
+  on a row with other fields. For standalone rows, the field
+  always occupies the full width.
+
+#### Paper Type & Height
+
+- **FR-041**: System MUST distinguish between receipt-type papers
+  and standard-format papers.
+
+- **FR-041a**: Receipt-type papers (58mm, 80mm, custom receipt)
+  MUST only display and configure paper width. The paper height
+  is auto-determined by content (template height). The height
+  input field MUST be hidden for receipt types.
+
+- **FR-041b**: Standard-format papers (A4: 210×297mm, A5:
+  148×210mm, 三等分: 241×93mm) MUST display both width and height
+  with fixed predefined dimensions.
+
+- **FR-041c**: The paper size preset selector MUST categorize
+  presets by type: receipt presets (show width only) and standard
+  presets (show width × height).
 
 #### Drag-and-Drop Interaction
 
@@ -336,7 +533,10 @@ API calls can be verified via mock/spy.
   horizontal guide line MUST appear at the vertical insertion
   position (between rows, at top, or at bottom). The guide line
   MUST be 2px thick, blue, dashed, 80% of the preview area width,
-  and horizontally centered.
+  and horizontally centered. When the cursor is over the left or
+  right half of an existing field, a vertical blue dashed guide
+  line MUST appear at the horizontal insertion point within that
+  row, indicating the field will be placed on the same row.
 - **FR-011a**: When the cursor hovers over a component during drag,
   the guide line MUST appear above the component if the cursor is
   in its upper half, or below if in its lower half. When between
@@ -372,7 +572,9 @@ API calls can be verified via mock/spy.
   CLODOP's `ADD_PRINT_HTML` method without preprocessing.
 - **FR-021a**: All inline styles MUST use px units for font size
   and margins; colors MUST use hexadecimal (e.g., `#ff0000`) or
-  `rgb()` format.
+  `rgb()` format. Color selection for fields is limited to black
+  (`#000000`) and red (`#ff0000`) for monochrome thermal printer
+  compatibility.
 
 #### Print Settings
 
@@ -434,12 +636,38 @@ API calls can be verified via mock/spy.
   settings (printer, paper size, direction, margins, copies), and
   metadata (name, creation date, last modified date).
 - **Field**: A single element on the receipt. Has a type (text,
-  divider, toggle, image, item list), a position in the template's
-  field order, and type-specific configuration properties.
-- **Item List Block**: A special field type containing an ordered
-  list of sub-fields. Each sub-field has a type (product name,
-  unit price, quantity, subtotal), a visibility toggle, and a
-  position within the block.
+  kv, maskedKv, divider, image, qrcode, table, kvList), a
+  position in the template's field order, and type-specific
+  configuration properties.
+- **Business Field Definition**: A pre-configured field template
+  for a specific business scenario. Contains a unique `key`,
+  display `label`, base component `type`, business `group`
+  category, and `defaultProps` with business-appropriate values.
+  Stored in `business-fields.ts` as a developer-facing registry.
+  Users interact with business fields by name (e.g., "桌号",
+  "预定人电话"), not by base type.
+- **Base Component Types** (developer-facing, not exposed to
+  users): TEXT, KV, MaskedKV, Divider, Image, QRCode, Table,
+  KVList. These provide the rendering engine; business fields
+  provide the configuration.
+- **TEXT Field**: Static text with styling (content, fontSize,
+  align, bold, inverseColor, color).
+- **KV Field**: Key-Value display with data binding. Has a label
+  (key) and a valueKey that maps to a data source. Displays mock
+  data during design, real data at print time.
+- **MaskedKV Field**: Extension of KV with a masked toggle.
+  When enabled, partially hides the value (e.g., phone numbers).
+- **QRCode Field**: Displays a QR code. Has a size setting and
+  a contentKey that binds to data source for QR content.
+- **Table Field**: Configurable table with selectable columns.
+  Each column is a base field component with show/hide and
+  drag-to-reorder. Populated with mock data for preview.
+- **KVList Field**: An ordered list of KV sub-items for
+  displaying multiple key-value pairs as a group.
+- **Mock Data Sources**: A centralized map of data keys to
+  realistic sample values used during design-time preview.
+- **FieldValueData**: A record of data key → value mappings
+  injected at export/print time to replace mock data.
 - **Property Schema**: Defines which properties are available for
   each field type, their data types, default values, and
   constraints (min/max values, allowed options).
@@ -470,6 +698,16 @@ API calls can be verified via mock/spy.
   "Refresh Printers" when CLODOP is available.
 - **SC-008**: Print preview correctly applies paper size, direction,
   and margins as configured in the print settings panel.
+- **SC-009**: KV and MaskedKV fields display realistic mock data
+  (not "***" or placeholder text) during design-time preview.
+- **SC-010**: MaskedKV fields correctly mask values (e.g., phone
+  "13812341234" → "138****1234") when masking is enabled.
+- **SC-011**: The field library displays 30+ business-specific
+  fields organized by category (基础信息, 菜品信息, 结算信息,
+  底栏, 其他). Users never see raw base component types.
+- **SC-012**: Dragging a business field into the preview creates
+  a fully configured field with business-appropriate defaults;
+  no additional configuration is needed for basic use.
 
 ## Assumptions
 
@@ -483,10 +721,15 @@ API calls can be verified via mock/spy.
   available (e.g., show a fallback message instead of crashing).
 - Image fields support both URL and base64-encoded image sources;
   users are responsible for providing valid image data.
-- The item list block is pre-populated with fixed mock sample data
-  (e.g., 3-5 dishes with name, price, quantity) for design preview
-  purposes; actual order data is injected at print time by the
-  host application. No backend or API integration in this version.
+- The field library presents business-specific field components
+  (e.g., "桌号", "菜品", "应付信息") organized by category.
+  Base component types (TEXT, KV, Table, etc.) are implementation
+  details hidden from users. Developers extend the system by
+  adding entries to the business field registry.
+- Table and KVList fields are pre-populated with fixed mock sample
+  data for design preview purposes; actual order data is injected
+  at print time by the host application. No backend or API
+  integration in this version.
 - No backend or user authentication is required — this is a
   client-side-only tool.
 - Browser support targets modern Chromium-based browsers (Chrome,

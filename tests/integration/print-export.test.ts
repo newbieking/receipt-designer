@@ -14,9 +14,9 @@ describe('Integration: Print Export', () => {
     store.createTemplate('完整小票')
     store.addField('text')
     store.addField('divider')
-    store.addField('toggle')
+    store.addField('kv')
     store.addField('image')
-    store.addField('itemList')
+    store.addField('table')
 
     const html = generatePrintHTML(store.activeLayout, 80)
 
@@ -47,10 +47,10 @@ describe('Integration: Print Export', () => {
     const store = useTemplateStore()
     store.createTemplate()
     store.addField('text')
-    store.addField('toggle')
+    store.addField('kv')
     store.updateFieldProps(store.activeLayout[1].id, { label: '隐藏字段' })
 
-    // Toggle field should be visible by default
+    // KV field should be visible by default
     let html = generatePrintHTML(store.activeLayout)
     expect(html).toContain('隐藏字段')
 

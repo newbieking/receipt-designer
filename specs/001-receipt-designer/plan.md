@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build a client-side receipt designer for restaurant merchants using Vue 3 + TypeScript + UnoCSS. The designer features a three-panel layout (field library, live preview, property editor) with drag-and-drop field placement using a custom guide line overlay. Receipt templates are persisted in localStorage as JSON. The core deliverable is a `generatePrintHTML()` function that produces a pure `<div>` with inline-styled content consumable by CLODOP's `ADD_PRINT_HTML`.
+Build a client-side receipt designer for restaurant merchants using Vue 3 + TypeScript + UnoCSS. The designer features a three-panel layout (field library, live preview, property editor) with drag-and-drop field placement using a custom guide line overlay. Receipt templates are persisted in localStorage as JSON. The field type system includes: TEXT (static text), KV (key-value with data binding), MaskedKV (KV with masking), Divider, Image, QRCode, Table, and KVList. A centralized mock data source provides realistic preview values during design time. The core deliverable is a `generatePrintHTML()` function that produces a pure `<div>` with inline-styled content consumable by CLODOP's `ADD_PRINT_HTML`, with optional real data injection.
 
 ## Technical Context
 
@@ -69,16 +69,22 @@ src/
 │   │   └── PropertyPanel.vue         # Right panel - property editor
 │   ├── fields/
 │   │   ├── TextFieldRenderer.vue
+│   │   ├── KvFieldRenderer.vue
+│   │   ├── MaskedKvFieldRenderer.vue
 │   │   ├── DividerFieldRenderer.vue
-│   │   ├── ToggleFieldRenderer.vue
 │   │   ├── ImageFieldRenderer.vue
-│   │   └── ItemListFieldRenderer.vue
+│   │   ├── QRCodeFieldRenderer.vue
+│   │   ├── TableFieldRenderer.vue
+│   │   └── KvListFieldRenderer.vue
 │   ├── editors/
 │   │   ├── TextPropertyEditor.vue
+│   │   ├── KvPropertyEditor.vue
+│   │   ├── MaskedKvPropertyEditor.vue
 │   │   ├── DividerPropertyEditor.vue
-│   │   ├── TogglePropertyEditor.vue
 │   │   ├── ImagePropertyEditor.vue
-│   │   └── ItemListPropertyEditor.vue
+│   │   ├── QRCodePropertyEditor.vue
+│   │   ├── TablePropertyEditor.vue
+│   │   └── KvListPropertyEditor.vue
 │   ├── print/
 │   │   ├── PrintSettingsPanel.vue    # Collapsible print settings accordion
 │   │   ├── PrinterSelector.vue       # Printer dropdown + refresh button
@@ -95,11 +101,13 @@ src/
 │   └── templateStore.ts              # Pinia store - templates + active state + print settings
 ├── types/
 │   ├── index.ts                      # Core type definitions
-│   └── field-config.ts               # defaultProps + configSchema per type
+│   ├── field-config.ts               # defaultProps + configSchema per type
+│   └── mock-data.ts                  # Mock items + mockDataSources
 ├── utils/
-│   ├── generatePrintHTML.ts          # Core HTML export function
-│   ├── printTaskBuilder.ts           # CLODOP print task builder (ADD_PRINT_HTM + settings)
-│   └── fieldRegistry.ts              # Field type → renderer/editor mapping
+│   ├── generatePrintHTML.ts          # Core HTML export function (with data injection)
+│   ├── printTaskBuilder.ts           # CLODOP print task builder
+│   ├── fieldRegistry.ts              # Field type registration + resolveFieldValue
+│   └── maskUtils.ts                  # Masking algorithm for MaskedKV
 ├── App.vue
 └── main.ts
 
@@ -107,19 +115,25 @@ tests/
 ├── components/
 │   ├── fields/
 │   │   ├── TextFieldRenderer.test.ts
+│   │   ├── KvFieldRenderer.test.ts
+│   │   ├── MaskedKvFieldRenderer.test.ts
 │   │   ├── DividerFieldRenderer.test.ts
-│   │   ├── ToggleFieldRenderer.test.ts
 │   │   ├── ImageFieldRenderer.test.ts
-│   │   └── ItemListFieldRenderer.test.ts
+│   │   ├── QRCodeFieldRenderer.test.ts
+│   │   ├── TableFieldRenderer.test.ts
+│   │   └── KvListFieldRenderer.test.ts
 │   └── layout/
 │       ├── PreviewPanel.test.ts
 │       └── PropertyPanel.test.ts
 ├── composables/
-│   └── useDragAndDrop.test.ts
+│   ├── useDragAndDrop.test.ts
+│   └── useCLODOP.test.ts
 ├── stores/
 │   └── templateStore.test.ts
 └── utils/
-    └── generatePrintHTML.test.ts
+    ├── generatePrintHTML.test.ts
+    ├── printTaskBuilder.test.ts
+    └── maskUtils.test.ts
 ```
 
 **Structure Decision**: Vue 3 SPA with composition-based architecture. Components split by concern: `layout/` for the three-panel shell, `fields/` for preview renderers, `editors/` for property panels. Core logic lives in `composables/` (reactive state), `stores/` (Pinia global state), and `utils/` (pure functions like HTML generation).

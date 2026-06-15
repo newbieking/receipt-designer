@@ -44,15 +44,16 @@ export const useTemplateStore = defineStore('template', () => {
       name: '默认小票模板',
       layout: [
         { id: crypto.randomUUID(), type: 'image', props: { ...getDefaultProps('image'), src: '', width: 60, height: 60 }, visible: true },
-        { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: '店铺名称', fontSize: 20, bold: true, align: 'center' }, visible: true },
-        { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: 'TEL: 010-12345678', fontSize: 10, align: 'center', color: '#666666' }, visible: true },
+        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '店铺名称', valueKey: 'storeName', fontSize: 20, bold: true, align: 'center' }, visible: true },
+        { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: 'TEL: 010-12345678', fontSize: 12, align: 'center', color: '#000000' }, visible: true },
         { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider'), lineStyle: 'dashed' }, visible: true },
-        { id: crypto.randomUUID(), type: 'toggle', props: { ...getDefaultProps('toggle'), label: '流水号', dataSource: 'transactionNo' }, visible: true },
-        { id: crypto.randomUUID(), type: 'toggle', props: { ...getDefaultProps('toggle'), label: '下单时间', dataSource: 'orderTime' }, visible: true },
+        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '流水号', valueKey: 'transactionNo' }, visible: true },
+        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '下单时间', valueKey: 'orderTime' }, visible: true },
         { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider') }, visible: true },
-        { id: crypto.randomUUID(), type: 'itemList', props: { ...getDefaultProps('itemList') }, visible: true },
+        { id: crypto.randomUUID(), type: 'table', props: { ...getDefaultProps('table') }, visible: true },
         { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider'), lineStyle: 'dashed' }, visible: true },
-        { id: crypto.randomUUID(), type: 'toggle', props: { ...getDefaultProps('toggle'), label: '支付金额', dataSource: 'totalAmount' }, visible: true },
+        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '支付金额', valueKey: 'totalAmount' }, visible: true },
+        { id: crypto.randomUUID(), type: 'maskedKv', props: { ...getDefaultProps('maskedKv'), label: '手机号', valueKey: 'phone', masked: true }, visible: true },
         { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: '谢谢惠顾，欢迎再来！', fontSize: 12, align: 'center', marginTop: 10 }, visible: true },
       ],
       receiptWidth: 80,
@@ -105,13 +106,33 @@ export const useTemplateStore = defineStore('template', () => {
     }
   }
 
-  function addField(type: FieldType, index?: number) {
+  function addField(type: FieldType, index?: number, rowId?: string) {
     if (!activeTemplate.value) return
     const item: LayoutItem = {
       id: crypto.randomUUID(),
       type,
       props: getDefaultProps(type),
       visible: true,
+      ...(rowId ? { rowId, widthRatio: 1 } : {}),
+    }
+    if (index !== undefined && index >= 0) {
+      activeTemplate.value.layout.splice(index, 0, item)
+    } else {
+      activeTemplate.value.layout.push(item)
+    }
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+    return item
+  }
+
+  function addBusinessField(type: FieldType, props: Record<string, any>, index?: number, rowId?: string) {
+    if (!activeTemplate.value) return
+    const item: LayoutItem = {
+      id: crypto.randomUUID(),
+      type,
+      props: { ...props },
+      visible: true,
+      ...(rowId ? { rowId, widthRatio: 1 } : {}),
     }
     if (index !== undefined && index >= 0) {
       activeTemplate.value.layout.splice(index, 0, item)
@@ -132,23 +153,60 @@ export const useTemplateStore = defineStore('template', () => {
     syncStorage()
   }
 
-  function updateFieldProps(fieldId: string, props: Record<string, any>) {
+  function updateFieldProps(fieldId: string, props: Record<string, any>, rowId?: string) {
     if (!activeTemplate.value) return
     const field = activeTemplate.value.layout.find((f) => f.id === fieldId)
     if (!field) return
     field.props = { ...field.props, ...props }
+    if (rowId !== undefined) {
+      field.rowId = rowId || undefined
+      if (rowId && !field.widthRatio) field.widthRatio = 1
+    }
     activeTemplate.value.updatedAt = new Date().toISOString()
     syncStorage()
   }
 
-  function moveField(fromIndex: number, toIndex: number) {
+  function moveField(fromIndex: number, toIndex: number, rowId?: string) {
     if (!activeTemplate.value) return
     const layout = activeTemplate.value.layout
     if (fromIndex < 0 || fromIndex >= layout.length) return
     if (toIndex < 0 || toIndex >= layout.length) return
     if (fromIndex === toIndex) return
     const [item] = layout.splice(fromIndex, 1)
+    if (rowId) {
+      item.rowId = rowId
+      if (!item.widthRatio) item.widthRatio = 1
+    } else {
+      item.rowId = undefined
+      item.widthRatio = undefined
+    }
     layout.splice(toIndex, 0, item)
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
+  function joinRow(fromIndex: number, toIndex: number, rowId: string) {
+    if (!activeTemplate.value) return
+    const layout = activeTemplate.value.layout
+    if (fromIndex < 0 || fromIndex >= layout.length) return
+    const [item] = layout.splice(fromIndex, 1)
+    const insertAt = Math.min(toIndex, layout.length)
+    item.rowId = rowId
+    if (!item.widthRatio) item.widthRatio = 1
+    layout.splice(insertAt, 0, item)
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
+  function moveFieldOut(fromIndex: number, toIndex: number) {
+    if (!activeTemplate.value) return
+    const layout = activeTemplate.value.layout
+    if (fromIndex < 0 || fromIndex >= layout.length) return
+    const [item] = layout.splice(fromIndex, 1)
+    const insertAt = Math.min(toIndex, layout.length)
+    item.rowId = undefined
+    item.widthRatio = undefined
+    layout.splice(insertAt, 0, item)
     activeTemplate.value.updatedAt = new Date().toISOString()
     syncStorage()
   }
@@ -183,9 +241,12 @@ export const useTemplateStore = defineStore('template', () => {
     renameTemplate,
     switchTemplate,
     addField,
+    addBusinessField,
     removeField,
     updateFieldProps,
     moveField,
+    joinRow,
+    moveFieldOut,
     selectField,
     clearSelection,
     updatePrintSettings,

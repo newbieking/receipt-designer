@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PrintSettings } from '@/types'
+import type { PrintSettings, PaperType } from '@/types'
 
 const props = defineProps<{
   settings: PrintSettings
@@ -9,24 +9,39 @@ const emit = defineEmits<{
   update: [settings: Partial<PrintSettings>]
 }>()
 
-const presets = [
-  { label: '58mm × 50mm（小票）', w: 58, h: 50 },
-  { label: '80mm × 100mm（标准）', w: 80, h: 100 },
-  { label: '80mm × 150mm（长小票）', w: 80, h: 150 },
-  { label: '80mm × 200mm（超长小票）', w: 80, h: 200 },
-  { label: 'A4（210mm × 297mm）', w: 210, h: 297 },
-  { label: '自定义尺寸', w: 0, h: 0 },
+interface PaperPreset {
+  label: string
+  paperType: PaperType
+  w: number
+  h: number | null
+}
+
+const presets: PaperPreset[] = [
+  { label: '58mm 小票', paperType: 'receipt', w: 58, h: null },
+  { label: '80mm 小票', paperType: 'receipt', w: 80, h: null },
+  { label: '自定义小票', paperType: 'receipt', w: 0, h: null },
+  { label: 'A4（210mm × 297mm）', paperType: 'A4', w: 210, h: 297 },
+  { label: 'A5（148mm × 210mm）', paperType: 'A5', w: 148, h: 210 },
+  { label: '三等分（241mm × 93mm）', paperType: 'third', w: 241, h: 93 },
 ]
 
-function update(key: string, value: any) {
-  emit('update', { [key]: value })
-}
+const isReceiptType = (t: PaperType) => t === 'receipt'
 
 function onPresetChange(label: string) {
   const preset = presets.find(p => p.label === label)
-  if (preset && preset.w > 0) {
-    emit('update', { paperWidth: preset.w, paperHeight: preset.h })
+  if (!preset) return
+  const updates: Partial<PrintSettings> = { paperType: preset.paperType }
+  if (preset.w > 0) {
+    updates.paperWidth = preset.w
   }
+  if (preset.h !== null) {
+    updates.paperHeight = preset.h
+  }
+  emit('update', updates)
+}
+
+function update(key: string, value: any) {
+  emit('update', { [key]: value })
 }
 
 function validateCopies(val: number) {
@@ -44,15 +59,20 @@ function validateMargin(val: number) {
 
 <template>
   <div class="paper-settings">
-    <!-- 纸张大小（必选） -->
     <label class="field required">
-      <span class="label">纸张大小 <span class="req">*</span></span>
+      <span class="label">纸张类型 <span class="req">*</span></span>
       <select @change="onPresetChange(($event.target as HTMLSelectElement).value)">
-        <option v-for="p in presets" :key="p.label" :value="p.label">{{ p.label }}</option>
+        <optgroup label="小票（仅宽度）">
+          <option v-for="p in presets.filter(p => p.paperType === 'receipt')" :key="p.label" :value="p.label">{{ p.label }}</option>
+        </optgroup>
+        <optgroup label="标准纸张（宽 × 高）">
+          <option v-for="p in presets.filter(p => p.paperType !== 'receipt')" :key="p.label" :value="p.label">{{ p.label }}</option>
+        </optgroup>
       </select>
     </label>
+
     <div class="row">
-      <label class="field half">
+      <label class="field" :class="isReceiptType(settings.paperType) ? 'full' : 'half'">
         <span class="label">宽度 (mm) <span class="req">*</span></span>
         <input
           type="number"
@@ -63,7 +83,7 @@ function validateMargin(val: number) {
           @input="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))"
         />
       </label>
-      <label class="field half">
+      <label v-if="!isReceiptType(settings.paperType)" class="field half">
         <span class="label">高度 (mm) <span class="req">*</span></span>
         <input
           type="number"
@@ -75,8 +95,10 @@ function validateMargin(val: number) {
         />
       </label>
     </div>
+    <p v-if="isReceiptType(settings.paperType)" class="auto-height-hint">
+      高度由模板内容自动决定
+    </p>
 
-    <!-- 打印方向（必选） -->
     <label class="field required">
       <span class="label">打印方向 <span class="req">*</span></span>
       <select :value="settings.orientation" required @change="update('orientation', Number(($event.target as HTMLSelectElement).value))">
@@ -85,7 +107,6 @@ function validateMargin(val: number) {
       </select>
     </label>
 
-    <!-- 份数（必选） -->
     <label class="field required">
       <span class="label">打印份数 <span class="req">*</span></span>
       <input
@@ -98,48 +119,23 @@ function validateMargin(val: number) {
       />
     </label>
 
-    <!-- 边距（选填，有默认值） -->
     <div class="section-label">边距设置（mm）</div>
     <div class="row">
       <label class="field quarter">
         <span class="label">上</span>
-        <input
-          type="number"
-          :value="settings.marginTop"
-          min="0"
-          max="50"
-          @input="update('marginTop', validateMargin(Number(($event.target as HTMLInputElement).value)))"
-        />
+        <input type="number" :value="settings.marginTop" min="0" max="50" @input="update('marginTop', validateMargin(Number(($event.target as HTMLInputElement).value)))" />
       </label>
       <label class="field quarter">
         <span class="label">下</span>
-        <input
-          type="number"
-          :value="settings.marginBottom"
-          min="0"
-          max="50"
-          @input="update('marginBottom', validateMargin(Number(($event.target as HTMLInputElement).value)))"
-        />
+        <input type="number" :value="settings.marginBottom" min="0" max="50" @input="update('marginBottom', validateMargin(Number(($event.target as HTMLInputElement).value)))" />
       </label>
       <label class="field quarter">
         <span class="label">左</span>
-        <input
-          type="number"
-          :value="settings.marginLeft"
-          min="0"
-          max="50"
-          @input="update('marginLeft', validateMargin(Number(($event.target as HTMLInputElement).value)))"
-        />
+        <input type="number" :value="settings.marginLeft" min="0" max="50" @input="update('marginLeft', validateMargin(Number(($event.target as HTMLInputElement).value)))" />
       </label>
       <label class="field quarter">
         <span class="label">右</span>
-        <input
-          type="number"
-          :value="settings.marginRight"
-          min="0"
-          max="50"
-          @input="update('marginRight', validateMargin(Number(($event.target as HTMLInputElement).value)))"
-        />
+        <input type="number" :value="settings.marginRight" min="0" max="50" @input="update('marginRight', validateMargin(Number(($event.target as HTMLInputElement).value)))" />
       </label>
     </div>
   </div>
@@ -154,20 +150,10 @@ function validateMargin(val: number) {
 .section-label { font-size: 12px; color: #999; border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px; }
 .row { display: flex; gap: 8px; }
 .half { flex: 1; }
+.full { flex: 1; }
 .quarter { flex: 1; }
-input, select {
-  padding: 6px 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 13px;
-}
-.required input, .required select {
-  border-color: #b0bec5;
-  background: #fafafa;
-}
-input:focus, select:focus {
-  outline: none;
-  border-color: #2196f3;
-  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15);
-}
+.auto-height-hint { font-size: 11px; color: #2196f3; margin: 0; padding: 4px 8px; background: #e3f2fd; border-radius: 4px; }
+input, select { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+.required input, .required select { border-color: #b0bec5; background: #fafafa; }
+input:focus, select:focus { outline: none; border-color: #2196f3; box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15); }
 </style>

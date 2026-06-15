@@ -1,24 +1,36 @@
 <script setup lang="ts">
 import { useTemplateStore } from '@/stores/templateStore'
 import TextPropertyEditor from '@/components/editors/TextPropertyEditor.vue'
+import KvPropertyEditor from '@/components/editors/KvPropertyEditor.vue'
+import MaskedKvPropertyEditor from '@/components/editors/MaskedKvPropertyEditor.vue'
 import DividerPropertyEditor from '@/components/editors/DividerPropertyEditor.vue'
-import TogglePropertyEditor from '@/components/editors/TogglePropertyEditor.vue'
 import ImagePropertyEditor from '@/components/editors/ImagePropertyEditor.vue'
-import ItemListPropertyEditor from '@/components/editors/ItemListPropertyEditor.vue'
+import QRCodePropertyEditor from '@/components/editors/QRCodePropertyEditor.vue'
+import TablePropertyEditor from '@/components/editors/TablePropertyEditor.vue'
+import KvListPropertyEditor from '@/components/editors/KvListPropertyEditor.vue'
 
 const store = useTemplateStore()
 
 const editorMap: Record<string, any> = {
   text: TextPropertyEditor,
+  kv: KvPropertyEditor,
+  maskedKv: MaskedKvPropertyEditor,
   divider: DividerPropertyEditor,
-  toggle: TogglePropertyEditor,
   image: ImagePropertyEditor,
-  itemList: ItemListPropertyEditor,
+  qrcode: QRCodePropertyEditor,
+  table: TablePropertyEditor,
+  kvList: KvListPropertyEditor,
 }
 
 function onFieldUpdate(props: Record<string, any>) {
   if (!store.selectedField) return
   store.updateFieldProps(store.selectedField.id, props)
+}
+
+function onFieldDelete() {
+  if (!store.selectedField) return
+  store.removeField(store.selectedField.id)
+  store.clearSelection()
 }
 </script>
 
@@ -31,6 +43,7 @@ function onFieldUpdate(props: Record<string, any>) {
         :is="editorMap[store.selectedField.type]"
         :item="store.selectedField"
         @update="onFieldUpdate"
+        @delete="onFieldDelete"
       />
     </div>
     <p v-else class="placeholder">点击预览区中的字段以编辑属性</p>

@@ -1,238 +1,167 @@
-# Tasks: Receipt Designer
+# Tasks: Receipt Designer — Field Type Restructure & Parameter Injection
 
 **Feature**: Receipt Designer (001-receipt-designer)
 **Spec**: [spec.md](./spec.md) | **Plan**: [plan.md](./plan.md) | **Data Model**: [data-model.md](./data-model.md)
 
-**Date**: 2026-06-14
-**Total Tasks**: 69
-**User Stories**: 6 (US1–US6)
+**Date**: 2026-06-15
+**Total Tasks**: 48
+**User Stories**: 8 (US1–US8)
 
 ---
 
-## Phase 1: Setup — Project Scaffolding
+## Phase 1: Migration — Type System & Mock Data
 
-> Goal: Initialize the Vite + Vue 3 + TypeScript + UnoCSS project with strict mode, test infrastructure, and base directory structure.
+> Goal: Migrate existing type system to new field types. Replace `toggle` with `kv`, add `maskedKv`, `qrcode`, `table`, `kvList`. Add mockDataSources and parameter injection infrastructure.
 
-**Independent Test**: `npm run dev` starts the dev server; `npx tsc --noEmit` passes with zero errors; `npm run test` runs (even with zero tests).
+**Independent Test**: All types compile; `npx vue-tsc --noEmit` passes; `npm run test` passes (existing tests may need updates).
 
-- [x] T001 [P0] Initialize Vite project with Vue 3 + TypeScript template at repo root
-- [x] T002 [P0] Configure `tsconfig.json` with `strict: true` and path aliases (`@/` → `src/`)
-- [x] T003 [P0] Install and configure UnoCSS with `@unocss/preset-wind` in `vite.config.ts`
-- [x] T004 [P0] Install Pinia and register in `src/main.ts`
-- [x] T005 [P0] Install Vitest + @vue/test-utils + happy-dom; configure test script in `package.json`
-- [x] T006 [P0] Create directory structure per plan: `src/components/{layout,fields,editors,common}`, `src/composables`, `src/stores`, `src/types`, `src/utils`, `tests/{components,composables,stores,utils}`
-- [x] T007 [P0] Create base `App.vue` with three-panel layout shell (left/center/right using CSS grid) in `src/App.vue`
+- [ ] T001 [P0] Update `FieldType` union in `src/types/index.ts`: replace `'toggle'` → `'kv'`, add `'maskedKv'`, `'qrcode'`, `'table'`, `'kvList'`; remove `'itemList'`
+- [ ] T002 [P0] Add `FieldValueData` type alias in `src/types/index.ts`: `type FieldValueData = Record<string, string | number>`
+- [ ] T003 [P0] Update `fieldDefaults` in `src/types/field-config.ts`: add defaults for `kv`, `maskedKv`, `qrcode`, `table`, `kvList`; remove `toggle` and `itemList`
+- [ ] T004 [P0] Update `fieldSchemas` in `src/types/field-config.ts`: add config schemas for all new field types; remove `toggle` and `itemList` schemas
+- [ ] T005 [P0] Add `mockDataSources` map in `src/types/mock-data.ts` with realistic values for all data keys (transactionNo, orderTime, totalAmount, paymentMethod, tableNo, guestCount, cashier, orderNo, phone, remark, storeName, storeAddress)
+- [ ] T006 [P0] Add `resolveFieldValue(key, data?)` function in `src/utils/fieldRegistry.ts`: resolve valueKey against mockDataSources (design-time) or injected data (print-time)
+- [ ] T007 [P0] Add `maskValue(value)` function in `src/utils/maskUtils.ts`: preserve first 3 + last 4 chars, replace middle with `*`; values < 8 chars return as-is
+- [ ] T008 [P0] Update `fieldRegistry.ts`: register `kv`, `maskedKv`, `qrcode`, `table`, `kvList` with `toInlineHTML` implementations using `resolveFieldValue`; unregister `toggle` and `itemList`
+- [ ] T009 [P0] Update `generatePrintHTML.ts` signature to accept optional `data?: FieldValueData` parameter and pass it through to `toInlineHTML`
+- [ ] T010 [P0] Update `templateStore.ts` `createDefaultTemplate`: replace toggle fields with kv fields using valueKey, replace itemList with table field
 
----
+## Phase 2: User Story 1 — TEXT Field (P1)
 
-## Phase 2: Foundational — Data Model, Types, Field Registry
+> Goal: TEXT field renders static content with new styling options (fontSize presets, inverseColor, color black/red).
 
-> Goal: Define all TypeScript interfaces, field type registrations, and the Pinia store. These are prerequisites for every user story.
+**Independent Test**: Drag TEXT field into preview; edit content; change fontSize preset; toggle inverseColor; switch color between black/red; verify preview updates.
 
-**Independent Test**: All types compile; store can be instantiated; field registry returns correct metadata for each type.
+- [ ] T011 [P0] [US1] Update `TextFieldRenderer.vue`: add fontSize presets (12/16/20/24), inverseColor support (swap text/bg), color limited to black/red
+- [ ] T012 [P0] [US1] Update `TextPropertyEditor.vue`: replace fontSize number input with preset dropdown (正常/中号/大/加大号), add inverseColor toggle, replace color picker with black/red select, add delete button
+- [ ] T013 [P1] [US1] Update `textToHTML` in `fieldRegistry.ts`: apply inverseColor logic (background-color + color swap), use preset font sizes
 
-- [x] T008 [P0] Define core types (`FieldType`, `LayoutItem`, `ReceiptTemplate`, `StorageData`, `MockItem`) in `src/types/index.ts`
-- [x] T009 [P0] Define `ConfigField` interface and per-field-type `defaultProps` + `configSchema` in `src/types/field-config.ts`
-- [x] T010 [P0] Create mock data: 5 sample dishes (name, price, quantity, subtotal) in `src/types/mock-data.ts`
-- [x] T011 [P0] Create field registry (`src/utils/fieldRegistry.ts`) mapping each `FieldType` to its label, defaultProps, configSchema, and placeholder renderer/editor references
-- [x] T012 [P0] Implement Pinia template store (`src/stores/templateStore.ts`) with: `templates`, `activeTemplateId`, `activeLayout`, CRUD actions, localStorage sync on every mutation
-- [x] T013 [P0] Implement localStorage composable (`src/composables/useLocalStorage.ts`) with versioned schema read/write and migration support
+## Phase 3: User Story 2 — KV Field with Data Binding (P1)
 
----
+> Goal: KV field displays label + mock data value based on valueKey. User selects valueKey from dropdown.
 
-## Phase 3: User Story 1 — Design a Receipt from Scratch (P1)
+**Independent Test**: Drag KV field; select valueKey "orderTime"; preview shows "2026-06-15 12:30:45"; change valueKey to "totalAmount"; preview shows "¥135.00".
 
-> Goal: User can drag fields from the left library into the preview, click to select, edit properties on the right, and see real-time preview updates.
+- [ ] T014 [P0] [US2] Create `KvFieldRenderer.vue` in `src/components/fields/`: display label + resolved mock value using `resolveFieldValue(item.props.valueKey)`
+- [ ] T015 [P0] [US2] Create `KvPropertyEditor.vue` in `src/components/editors/`: label input, valueKey dropdown (populated from mockDataSources keys), fontSize presets, align, bold, inverseColor, color black/red, margins, delete button
+- [ ] T016 [P0] [US2] Update `fieldLibrary.vue` (FieldLibrary.vue): add "KV" to data binding group with drag support
+- [ ] T017 [P1] [US2] Update `kvToHTML` in `fieldRegistry.ts`: render `label: value` with inline styles, resolve valueKey via `resolveFieldValue`
 
-**Story**: A restaurant owner drags fields from the library into the preview, configures properties, and sees the receipt take shape in real time.
+## Phase 4: User Story 3 — MaskedKV Field (P1)
 
-**Independent Test**: Drag each of the 5 field types into preview; click to select; modify a property; verify preview updates.
+> Goal: MaskedKV field shows masked value (e.g., "138****1234") when masking is enabled.
 
-- [x] T014 [P0] [US1] Implement `DesignerLayout.vue` three-panel shell in `src/components/layout/DesignerLayout.vue`
-- [x] T015 [P0] [US1] Implement `FieldLibrary.vue` with field groups (editable, layout, toggle, image, itemList) in `src/components/layout/FieldLibrary.vue`
-- [x] T016 [P0] [US1] Implement drag initiation from `FieldLibrary` using native HTML5 DnD API in `src/composables/useDragAndDrop.ts`
-- [x] T017 [P0] [US1] Implement `PreviewPanel.vue` with drop zone accepting dragged fields in `src/components/layout/PreviewPanel.vue`
-- [x] T018 [P0] [US1] Implement `DragOverlay.vue` guide line component (blue dashed, 2px, 80% width, centered) in `src/components/common/DragOverlay.vue`
-- [x] T019 [P0] [US1] Implement guide line hover detection logic (upper/lower half of component) in `src/composables/useDragAndDrop.ts`
-- [x] T020 [P0] [US1] Implement `TextFieldRenderer.vue` with inline style rendering in `src/components/fields/TextFieldRenderer.vue`
-- [x] T021 [P0] [US1] Implement `DividerFieldRenderer.vue` with inline style rendering in `src/components/fields/DividerFieldRenderer.vue`
-- [x] T022 [P0] [US1] Implement `ToggleFieldRenderer.vue` with visibility toggle in `src/components/fields/ToggleFieldRenderer.vue`
-- [x] T023 [P0] [US1] Implement `ImageFieldRenderer.vue` with `<img>` and inline width/height in `src/components/fields/ImageFieldRenderer.vue`
-- [x] T024 [P0] [US1] Implement `ItemListFieldRenderer.vue` with mock data table in `src/components/fields/ItemListFieldRenderer.vue`
-- [x] T025 [P0] [US1] Implement `PropertyPanel.vue` dynamic editor loader based on selected `LayoutItem.type` in `src/components/layout/PropertyPanel.vue`
-- [x] T026 [P0] [US1] Implement `TextPropertyEditor.vue` (content, fontSize, color, align, bold, margins) in `src/components/editors/TextPropertyEditor.vue`
-- [x] T027 [P0] [US1] Implement `DividerPropertyEditor.vue` (lineWidth, color, lineStyle, margins) in `src/components/editors/DividerPropertyEditor.vue`
-- [x] T028 [P0] [US1] Implement `TogglePropertyEditor.vue` (visible toggle) in `src/components/editors/TogglePropertyEditor.vue`
-- [x] T029 [P0] [US1] Implement `ImagePropertyEditor.vue` (src, width, height) in `src/components/editors/ImagePropertyEditor.vue`
-- [x] T030 [P0] [US1] Wire selection state: click field in preview → load editor in property panel → update layout on change
+**Independent Test**: Drag MaskedKV field; select valueKey "phone"; enable masking; preview shows "138****1234"; disable masking; shows "13812341234".
 
----
+- [ ] T018 [P0] [US3] Create `MaskedKvFieldRenderer.vue` in `src/components/fields/`: extend KV display with masking logic using `maskValue()`
+- [ ] T019 [P0] [US3] Create `MaskedKvPropertyEditor.vue` in `src/components/editors/`: same as KV editor + masked toggle
+- [ ] T020 [P1] [US3] Update `maskedKvToHTML` in `fieldRegistry.ts`: apply `maskValue()` to resolved value when masked=true
 
-## Phase 4: User Story 2 — Reorder Fields in Preview (P1)
+## Phase 5: User Story 4 — QRCode Field (P2)
 
-> Goal: User can drag existing fields within the preview area to reorder them, with the same guide line feedback.
+> Goal: QRCode field shows placeholder pattern in preview; binds to data source via contentKey.
 
-**Story**: After placing fields, the user drags a field up or down to reposition it.
+**Independent Test**: Drag QRCode field; select contentKey "orderNo"; preview shows placeholder; change size to 60x60; preview size updates.
 
-**Independent Test**: Place 3 fields; drag the last one between the first two; verify order changes; verify guide line appears during drag.
+- [ ] T021 [P0] [US4] Create `QRCodeFieldRenderer.vue` in `src/components/fields/`: display placeholder QR pattern (CSS grid or SVG) at configured size
+- [ ] T022 [P0] [US4] Create `QRCodePropertyEditor.vue` in `src/components/editors/`: size dropdown (30/40/50/60), contentKey dropdown (from mockDataSources)
+- [ ] T023 [P1] [US4] Update `qrcodeToHTML` in `fieldRegistry.ts`: render placeholder `<div>` with size styles (actual QR rendering at print time)
 
-- [x] T031 [P0] [US2] Extend `useDragAndDrop.ts` to support in-preview reorder drag (dragstart on existing fields) in `src/composables/useDragAndDrop.ts`
-- [x] T032 [P0] [US2] Implement drop handler for reorder: update `layout` array order in Pinia store in `src/stores/templateStore.ts`
-- [x] T033 [P0] [US2] Verify guide line uses same upper/lower half detection for reorder as for insert in `src/composables/useDragAndDrop.ts`
+## Phase 6: User Story 5 — Table Field (P2)
 
----
+> Goal: Table field replaces itemList with configurable columns, show/hide per column, drag-to-reorder.
 
-## Phase 5: User Story 3 — Configure Item List Block (P2)
+**Independent Test**: Drag Table field; toggle off "subtotal" column; reorder "quantity" above "name"; preview updates with mock dish data.
 
-> Goal: User can configure the item list block's sub-fields: toggle visibility and reorder sub-fields via drag.
+- [ ] T024 [P0] [US5] Create `TableFieldRenderer.vue` in `src/components/fields/`: render table with configurable columns from `item.props.columns`, populate with `defaultMockItems`
+- [ ] T025 [P0] [US5] Create `TablePropertyEditor.vue` in `src/components/editors/`: column list with show/hide toggles and up/down reorder buttons, showHeader toggle
+- [ ] T026 [P1] [US5] Update `tableToHTML` in `fieldRegistry.ts`: generate `<table>` with visible columns and mock data rows
 
-**Story**: The owner adds an item list, hides "subtotal", reorders columns.
+## Phase 7: User Story 6 — KVList Field (P2)
 
-**Independent Test**: Add item list block; toggle off a sub-field; drag to reorder sub-fields; verify preview updates.
+> Goal: KVList field renders multiple KV pairs as a group. Each item has label + valueKey.
 
-- [x] T034 [P1] [US3] Implement `ItemListPropertyEditor.vue` with sub-field list (show/hide toggles + drag handles) in `src/components/editors/ItemListPropertyEditor.vue`
-- [x] T035 [P1] [US3] Extend `ItemListFieldRenderer.vue` to respect sub-field visibility and order in `src/components/fields/ItemListFieldRenderer.vue`
+**Independent Test**: Add KVList field with 3 items; each shows label + mock value; reorder items; preview updates.
 
----
+- [ ] T027 [P0] [US6] Create `KvListFieldRenderer.vue` in `src/components/fields/`: render ordered list of KV pairs using `resolveFieldValue` for each item
+- [ ] T028 [P0] [US6] Create `KvListPropertyEditor.vue` in `src/components/editors/`: item list with add/remove/reorder, each item has label input + valueKey dropdown
+- [ ] T029 [P1] [US6] Update `kvListToHTML` in `fieldRegistry.ts`: generate KV pair rows with inline styles
 
-## Phase 6: User Story 4 — Manage Multiple Templates (P2)
+## Phase 8: User Story 7 — Image Field Enhancement (P2)
 
-> Goal: User can create, rename, delete, and switch between multiple templates. All persist across page refreshes.
+> Goal: Image field gains stretch toggle and color selection (black/red).
 
-**Story**: The owner creates separate dine-in and takeout receipt templates.
+**Independent Test**: Add Image field; toggle stretch; switch color to red; preview updates.
 
-**Independent Test**: Create 2 templates; rename one; delete one; refresh page; verify all changes persist.
+- [ ] T030 [P0] [US7] Update `ImageFieldRenderer.vue`: add stretch support (full width), color filter for monochrome printing
+- [ ] T031 [P0] [US7] Update `ImagePropertyEditor.vue`: add stretch toggle, color select (black/red), add file upload input
+- [ ] T032 [P1] [US7] Update `imageToHTML` in `fieldRegistry.ts`: apply stretch width, color styles
 
-- [x] T036 [P1] [US4] Implement `TemplateSelector.vue` (create, rename, delete, switch) in `src/components/common/TemplateSelector.vue`
+## Phase 9: Field Library & Layout Updates
 
----
+> Goal: Update FieldLibrary to show new field types in correct groups. Update PropertyPanel to route to new editors.
 
-## Phase 7: User Story 5 — Export Receipt for Printing (P3)
+- [ ] T033 [P0] Update `FieldLibrary.vue`: regroup fields as text/data-binding/layout/media/composite; replace toggle and itemList with kv, maskedKv, qrcode, table, kvList
+- [ ] T034 [P0] Update `PropertyPanel.vue` editorMap: replace toggle→kv, itemList→table; add maskedKv, qrcode, kvList entries
+- [ ] T035 [P0] Update `PreviewPanel.vue` rendererMap: replace toggle→KvFieldRenderer, itemList→TableFieldRenderer; add MaskedKvFieldRenderer, QRCodeFieldRenderer, KvListFieldRenderer
 
-> Goal: User clicks "Save & Preview Print" and gets a pure inline-styled HTML string consumable by CLODOP.
+## Phase 10: Unit Tests
 
-**Story**: The owner designs a receipt, clicks export, and the system produces a `<div>` with all inline styles.
+> Goal: All new field renderers and utilities have unit tests. Existing tests updated for type changes.
 
-**Independent Test**: Design a receipt with all field types; call `generatePrintHTML`; inspect output for no `<style>`, no `class`, all inline styles.
+- [ ] T036 [P1] [US2] Write `tests/components/fields/KvFieldRenderer.test.ts`: renders label + mock value, handles missing valueKey
+- [ ] T037 [P1] [US3] Write `tests/components/fields/MaskedKvFieldRenderer.test.ts`: renders masked value, respects masked toggle
+- [ ] T038 [P1] [US4] Write `tests/components/fields/QRCodeFieldRenderer.test.ts`: renders placeholder at correct size
+- [ ] T039 [P1] [US5] Write `tests/components/fields/TableFieldRenderer.test.ts`: renders columns, respects visibility, uses mock data
+- [ ] T040 [P1] [US6] Write `tests/components/fields/KvListFieldRenderer.test.ts`: renders KV pairs with mock values
+- [ ] T041 [P1] Write `tests/utils/maskUtils.test.ts`: masking algorithm, edge cases (short values, empty strings)
+- [ ] T042 [P1] Update `tests/utils/generatePrintHTML.test.ts`: add tests for data injection (pass FieldValueData, verify real values override mock)
+- [ ] T043 [P1] Update `tests/stores/templateStore.test.ts`: update for new field types (kv replaces toggle)
+- [ ] T044 [P1] Remove/update `tests/components/fields/ToggleFieldRenderer.test.ts` → migrate to KvFieldRenderer tests
+- [ ] T045 [P1] Remove/update `tests/components/fields/ItemListFieldRenderer.test.ts` → migrate to TableFieldRenderer tests
 
-- [x] T037 [P0] [US5] Implement `generatePrintHTML(layout, receiptWidth)` pure function in `src/utils/generatePrintHTML.ts`
-- [x] T038 [P1] [US5] Implement `toInlineHTML(props)` for each field type in `src/utils/fieldRegistry.ts`
-- [x] T039 [P1] [US5] Add "Save & Preview Print" button that calls `generatePrintHTML` and displays output in `src/components/layout/PreviewPanel.vue`
+## Phase 11: Integration Tests & Polish
 
----
+> Goal: End-to-end validation of new field types, parameter injection, and print export.
 
-## Phase 8: Unit Tests
-
-> Goal: Every FieldRenderer and the core `generatePrintHTML` function have unit tests. Drag composable has behavior tests.
-
-**Independent Test**: `npm run test` passes with all green; coverage meets threshold.
-
-- [x] T040 [P1] Write unit tests for `TextFieldRenderer` inline style output in `tests/components/fields/TextFieldRenderer.test.ts`
-- [x] T041 [P1] Write unit tests for `DividerFieldRenderer` inline style output in `tests/components/fields/DividerFieldRenderer.test.ts`
-- [x] T042 [P1] Write unit tests for `ToggleFieldRenderer` visibility toggle in `tests/components/fields/ToggleFieldRenderer.test.ts`
-- [x] T043 [P1] Write unit tests for `ImageFieldRenderer` `<img>` src and inline styles in `tests/components/fields/ImageFieldRenderer.test.ts`
-- [x] T044 [P1] Write unit tests for `ItemListFieldRenderer` sub-field visibility and order in `tests/components/fields/ItemListFieldRenderer.test.ts`
-- [x] T045 [P1] Write unit tests for `generatePrintHTML` output purity (no `<style>`, no `class`, inline only) in `tests/utils/generatePrintHTML.test.ts`
-- [x] T046 [P1] Write unit tests for `useDragAndDrop` composable (guide line position, insertion index) in `tests/composables/useDragAndDrop.test.ts`
-- [x] T047 [P1] Write unit tests for `templateStore` CRUD and localStorage sync in `tests/stores/templateStore.test.ts`
-
----
-
-## Phase 9: Integration Tests
-
-> Goal: End-to-end validation of save/load cycle, template management, and print export flow.
-
-**Independent Test**: Full workflow: create template → add fields → save → refresh → verify restore → export → verify HTML.
-
-- [x] T048 [P2] Write integration test: create template, add fields, save to localStorage, reload, verify all data restored in `tests/integration/save-load.test.ts`
-- [x] T049 [P2] Write integration test: multi-template CRUD (create, switch, rename, delete) in `tests/integration/multi-template.test.ts`
-- [x] T050 [P2] Write integration test: design receipt → export HTML → validate output against contract constraints in `tests/integration/print-export.test.ts`
-
----
-
-## Phase 10: Polish & Cross-Cutting Concerns
-
-> Goal: Final cleanup, type checking, and constitution compliance verification.
-
-- [x] T051 [P2] Run `npx tsc --noEmit` and fix any remaining type errors across all files
-- [x] T052 [P2] Verify exported HTML passes all contract checks (no `<style>`, no `class`, px units, hex/rgb colors) in `src/utils/generatePrintHTML.ts`
-- [x] T053 [P2] Verify UnoCSS classes do NOT appear in exported print HTML (constitution §I compliance)
-- [x] T054 [P2] Add `README.md` with project setup instructions, architecture overview, and constitution reference
-
----
-
-## Phase 11: User Story 6 — Print Settings (P2)
-
-> Goal: User can configure printer, paper size, margins, and copies, then preview or print via CLODOP.
-
-**Story**: The restaurant owner expands the print settings panel, selects a printer, configures paper and margins, previews, and prints.
-
-**Independent Test**: Expand print settings; click "Refresh Printers"; set paper size; set margins; click "Print Preview"; verify CLODOP API is called with correct settings.
-
-- [x] T055 [P0] [US6] Define `PrintSettings` interface and update `ReceiptTemplate` with `printSettings` field in `src/types/index.ts`
-- [x] T056 [P0] [US6] Implement `useCLODOP` composable (availability check, `getPrinterList`, `print`, `preview`) in `src/composables/useCLODOP.ts`
-- [x] T057 [P0] [US6] Implement `printTaskBuilder.ts` (`buildPrintTask` using `PRINT_INIT`, `SET_PRINT_PAGESIZE`, `ADD_PRINT_HTM`, `PREVIEW`/`PRINT`) in `src/utils/printTaskBuilder.ts`
-- [x] T058 [P0] [US6] Update `templateStore.ts` with `updatePrintSettings` action and default `printSettings` in `createDefaultTemplate` in `src/stores/templateStore.ts`
-- [x] T059 [P0] [US6] Implement `PrinterSelector.vue` (printer dropdown + "Refresh Printers" button + CLODOP unavailable fallback) in `src/components/print/PrinterSelector.vue`
-- [x] T060 [P0] [US6] Implement `PaperSettings.vue` (paper size presets + custom, direction, margins, copies) in `src/components/print/PaperSettings.vue`
-- [x] T061 [P0] [US6] Implement `PrintActions.vue` (Preview button + Remote Preview toggle + Print button) in `src/components/print/PrintActions.vue`
-- [x] T062 [P0] [US6] Implement `PrintSettingsPanel.vue` (collapsible accordion wrapper for PrinterSelector, PaperSettings, PrintActions) in `src/components/print/PrintSettingsPanel.vue`
-- [x] T063 [P0] [US6] Integrate `PrintSettingsPanel` below preview in `PreviewPanel.vue` or `DesignerLayout.vue` in `src/components/layout/DesignerLayout.vue`
-- [x] T064 [P1] [US6] Write unit tests for `useCLODOP` (availability check, printer list, graceful fallback) in `tests/composables/useCLODOP.test.ts`
-- [x] T065 [P1] [US6] Write unit tests for `printTaskBuilder` (API call sequence, settings application) in `tests/utils/printTaskBuilder.test.ts`
-- [x] T066 [P1] [US6] Write integration test for print settings persistence (save/load across templates) in `tests/integration/print-settings.test.ts`
-
----
-
-## Phase 12: Polish & Final Verification
-
-> Goal: Final type check, test run, and constitution compliance after print settings addition.
-
-- [x] T067 [P2] Run `npx tsc --noEmit` and fix any type errors introduced by print settings
-- [x] T068 [P2] Run `npm run test` and fix any test failures introduced by print settings
-- [x] T069 [P2] Verify print settings persist in localStorage and restore correctly after page refresh
+- [ ] T046 [P2] Update integration tests (`tests/integration/`): verify new field types in save/load, multi-template, and print export flows
+- [ ] T047 [P2] Run `npx vue-tsc --noEmit` and fix any type errors from the restructure
+- [ ] T048 [P2] Run `npm run test` and fix any test failures; verify all 87+ tests pass
 
 ---
 
 ## Dependencies
 
 ```text
-Phase 1 (Setup)
-  └─→ Phase 2 (Foundational)
-        └─→ Phase 3 (US1: Design from Scratch)
-              ├─→ Phase 4 (US2: Reorder Fields)
-              ├─→ Phase 5 (US3: Item List Config)
-              └─→ Phase 6 (US4: Multi-Template)
-        └─→ Phase 7 (US5: Print Export)
-              └─→ Phase 11 (US6: Print Settings)
-              └─→ Phase 8 (Unit Tests)
-                    └─→ Phase 9 (Integration Tests)
-                          └─→ Phase 10 (Polish)
-                                └─→ Phase 12 (Final Verification)
+Phase 1 (Migration: types + mock data + registry)
+  ├─→ Phase 2 (US1: TEXT field)
+  ├─→ Phase 3 (US2: KV field)
+  │     └─→ Phase 4 (US3: MaskedKV — extends KV)
+  ├─→ Phase 5 (US4: QRCode — independent)
+  ├─→ Phase 6 (US5: Table — replaces itemList)
+  ├─→ Phase 7 (US6: KVList — uses KV pattern)
+  └─→ Phase 8 (US7: Image enhancement)
+        └─→ Phase 9 (Field Library + Layout wiring)
+              └─→ Phase 10 (Unit Tests)
+                    └─→ Phase 11 (Integration + Polish)
 ```
 
 ## Parallel Execution Opportunities
 
-**Phase 3 (US1)**: T020–T024 (all 5 FieldRenderers) can be built in parallel once T008–T009 types are ready.
+**Phase 1**: T001–T002 (types) can be done first, then T003–T005 (config + mock data) in parallel, then T006–T010 (registry + store) sequentially.
 
-**Phase 3 (US1)**: T026–T029 (all 4 PropertyEditors) can be built in parallel once T009 configSchema is ready.
+**Phase 2–8 (User Stories)**: After Phase 1 is complete, US1 (TEXT), US4 (QRCode), US5 (Table), US7 (Image) can all be implemented in parallel since they touch different files. US2 (KV) must complete before US3 (MaskedKV). US6 (KVList) depends on the KV pattern from US2.
 
-**Phase 4 (US2)**: Can start as soon as T031 (useDragAndDrop extension) is done; does not block US3/US4.
-
-**Phase 5 (US3) + Phase 6 (US4)**: Independent of each other; can be parallelized.
-
-**Phase 8 (Tests)**: T040–T047 are all independent test files; can be parallelized.
-
-**Phase 11 (US6)**: T059–T062 (all 4 print components) can be built in parallel once T056 (useCLODOP) is done.
+**Phase 10 (Tests)**: T036–T045 are all independent test files; can be fully parallelized.
 
 ## Implementation Strategy
 
-**MVP (Phase 1–3 + Phase 7)**: A working designer with field library, preview, property editing, and print export. This delivers the core value proposition.
+**MVP (Phase 1 + Phase 3)**: Type migration + KV field with mock data. This delivers the core value — fields display realistic data instead of "***".
 
-**Increment 1 (Phase 4–6)**: Reorder, item list configuration, and multi-template support.
+**Increment 1 (Phase 2 + Phase 4)**: TEXT field restructure + MaskedKV.
 
-**Increment 2 (Phase 11)**: Print settings panel with CLODOP integration (printer selection, paper config, preview/print).
+**Increment 2 (Phase 5–8)**: QRCode, Table, KVList, Image enhancement.
 
-**Increment 3 (Phase 8–9)**: Full test coverage and integration validation.
+**Increment 3 (Phase 9)**: Wire up FieldLibrary and PropertyPanel.
 
-**Increment 4 (Phase 10 + 12)**: Polish and final verification.
+**Increment 4 (Phase 10–11)**: Full test coverage and polish.
