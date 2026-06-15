@@ -9,7 +9,7 @@ const store = useTemplateStore()
 const expanded = ref(false)
 
 const printSettings = computed(() => store.activeTemplate?.printSettings ?? {
-  printerName: '', paperWidth: 80, paperHeight: 150, orientation: 0,
+  printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 150, orientation: 0,
   marginTop: 5, marginBottom: 5, marginLeft: 5, marginRight: 5,
   copies: 1, remotePreview: false,
 })

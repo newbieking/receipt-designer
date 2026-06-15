@@ -39,5 +39,11 @@ function migrateStorage(data: StorageData): StorageData {
   if (!Array.isArray(data.templates)) {
     data.templates = []
   }
+  // Migrate printSettings: add paperType if missing
+  for (const template of data.templates) {
+    if (template.printSettings && !template.printSettings.paperType) {
+      template.printSettings.paperType = 'receipt'
+    }
+  }
   return data
 }

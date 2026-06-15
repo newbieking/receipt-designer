@@ -25,7 +25,7 @@ const presets: PaperPreset[] = [
   { label: '三等分（241mm × 93mm）', paperType: 'third', w: 241, h: 93 },
 ]
 
-const isReceiptType = (t: PaperType) => t === 'receipt'
+const isReceiptType = (t?: PaperType) => !t || t === 'receipt'
 
 function onPresetChange(label: string) {
   const preset = presets.find(p => p.label === label)
