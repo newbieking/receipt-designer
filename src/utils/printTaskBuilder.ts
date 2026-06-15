@@ -15,8 +15,8 @@ export function buildPrintTask(
 
   LODOP.SET_PRINT_PAGESIZE(
     printSettings.orientation,
-    printSettings.paperWidth,
-    printSettings.paperHeight,
+    printSettings.paperWidth * 10,
+    printSettings.paperHeight * 10,
     '',
   )
 
