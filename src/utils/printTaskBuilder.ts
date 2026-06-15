@@ -11,29 +11,43 @@ export function buildPrintTask(
   const LODOP = getLODOP()
   if (!LODOP) return false
 
+  const isReceipt = !printSettings.lodopName
+
   LODOP.PRINT_INIT('receipt-designer-task')
 
   if (printSettings.printerName) {
     LODOP.SET_PRINTER_INDEX(printSettings.printerName)
   }
 
-  const orient = printSettings.orientation
-  const w = printSettings.paperWidth * 10
-  const h = printSettings.paperHeight * 10
-  const pageName = printSettings.lodopName || ''
-  console.log('[Print] SET_PRINT_PAGESIZE:', { orient, w, h, pageName, rawW: printSettings.paperWidth, rawH: printSettings.paperHeight })
-  LODOP.SET_PRINT_PAGESIZE(orient, w, h, pageName)
-
   const html = generatePrintHTML(layout, receiptWidth)
   const contentWidth = printSettings.paperWidth - printSettings.marginLeft - printSettings.marginRight
 
-  LODOP.ADD_PRINT_HTM(
-    printSettings.marginTop + 'mm',
-    printSettings.marginLeft + 'mm',
-    contentWidth + 'mm',
-    'BottomMargin:' + printSettings.marginBottom + 'mm',
-    html,
-  )
+  if (isReceipt) {
+    // Receipt: continuous paper, height = 100%, orient = 3
+    LODOP.ADD_PRINT_HTM(
+      printSettings.marginTop + 'mm',
+      printSettings.marginLeft + 'mm',
+      contentWidth + 'mm',
+      '100%',
+      html,
+    )
+    console.log('[Print] SET_PRINT_PAGESIZE receipt:', { w: printSettings.paperWidth + 'mm', h: 45 })
+    LODOP.SET_PRINT_PAGESIZE(3, printSettings.paperWidth + 'mm', 45, '')
+  } else {
+    // Standard: fixed size paper (A4/A5/third)
+    LODOP.ADD_PRINT_HTM(
+      printSettings.marginTop + 'mm',
+      printSettings.marginLeft + 'mm',
+      contentWidth + 'mm',
+      (printSettings.paperHeight - printSettings.marginTop - printSettings.marginBottom) + 'mm',
+      html,
+    )
+    const orient = printSettings.orientation
+    const w = printSettings.paperWidth + 'mm'
+    const h = printSettings.paperHeight + 'mm'
+    console.log('[Print] SET_PRINT_PAGESIZE standard:', { orient, w, h, name: printSettings.lodopName })
+    LODOP.SET_PRINT_PAGESIZE(orient, w, h, printSettings.lodopName)
+  }
 
   if (printSettings.copies > 1) {
     LODOP.SET_PRINT_COPIES(printSettings.copies)

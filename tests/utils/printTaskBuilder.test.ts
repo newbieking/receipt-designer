@@ -36,8 +36,8 @@ describe('printTaskBuilder', () => {
     const calls: string[] = []
     ;(window as any).LODOP = {
       PRINT_INIT: (name: string) => { calls.push(`PRINT_INIT:${name}`) },
-      SET_PRINT_PAGESIZE: (orient: number, w: number, h: number, name: string) => {
-        calls.push(`SET_PRINT_PAGESIZE:${orient}:${w}:${h}`)
+      SET_PRINT_PAGESIZE: (...args: any[]) => {
+        calls.push(`SET_PRINT_PAGESIZE:${args.join(':')}`)
       },
       SET_PRINT_COPIES: (n: number) => { calls.push(`SET_PRINT_COPIES:${n}`) },
       SET_PRINTER_INDEX: (name: string) => { calls.push(`SET_PRINTER_INDEX:${name}`) },
@@ -50,8 +50,8 @@ describe('printTaskBuilder', () => {
     expect(result).toBe(true)
     expect(calls[0]).toBe('PRINT_INIT:receipt-designer-task')
     expect(calls[1]).toBe('SET_PRINTER_INDEX:HP Printer')
-    expect(calls[2]).toBe('SET_PRINT_PAGESIZE:0:800:2000')
-    expect(calls[3]).toBe('ADD_PRINT_HTM')
+    expect(calls[2]).toBe('ADD_PRINT_HTM')
+    expect(calls[3]).toBe('SET_PRINT_PAGESIZE:3:80mm:45:')
     expect(calls[4]).toBe('SET_PRINT_COPIES:2')
   })
 
@@ -114,6 +114,6 @@ describe('printTaskBuilder', () => {
     expect(receivedArgs[0]).toBe('10mm')   // top margin
     expect(receivedArgs[1]).toBe('5mm')    // left margin
     expect(receivedArgs[2]).toBe('70mm')   // width = 80 - 5 - 5
-    expect(receivedArgs[3]).toBe('BottomMargin:10mm')
+    expect(receivedArgs[3]).toBe('100%')   // receipt: continuous height
   })
 })
