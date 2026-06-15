@@ -50,8 +50,8 @@ describe('printTaskBuilder', () => {
     expect(result).toBe(true)
     expect(calls[0]).toBe('PRINT_INIT:receipt-designer-task')
     expect(calls[1]).toBe('SET_PRINTER_INDEX:HP Printer')
-    expect(calls[2]).toBe('ADD_PRINT_HTM')
-    expect(calls[3]).toBe('SET_PRINT_PAGESIZE:3:80mm:45:')
+    expect(calls[2]).toBe('SET_PRINT_PAGESIZE:3:800:0:')
+    expect(calls[3]).toBe('ADD_PRINT_HTM')
     expect(calls[4]).toBe('SET_PRINT_COPIES:2')
   })
 

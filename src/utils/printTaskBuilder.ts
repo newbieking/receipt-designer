@@ -19,11 +19,26 @@ export function buildPrintTask(
     LODOP.SET_PRINTER_INDEX(printSettings.printerName)
   }
 
+  // SET_PRINT_PAGESIZE MUST be called BEFORE ADD_PRINT_HTM (per official samples)
+  if (isReceipt) {
+    // Receipt: orient=3 (width fixed, height auto), 0.1mm units
+    const w = printSettings.paperWidth * 10
+    console.log('[Print] receipt SET_PRINT_PAGESIZE:', { orient: 3, w, h: 0 })
+    LODOP.SET_PRINT_PAGESIZE(3, w, 0, '')
+  } else {
+    // Standard: orient from settings, use paper name for fallback
+    const orient = printSettings.orientation || 1
+    const w = printSettings.paperWidth * 10
+    const h = printSettings.paperHeight * 10
+    const name = printSettings.lodopName
+    console.log('[Print] standard SET_PRINT_PAGESIZE:', { orient, w, h, name })
+    LODOP.SET_PRINT_PAGESIZE(orient, w, h, name)
+  }
+
   const html = generatePrintHTML(layout, receiptWidth)
   const contentWidth = printSettings.paperWidth - printSettings.marginLeft - printSettings.marginRight
 
   if (isReceipt) {
-    // Receipt: continuous paper, height = 100%, orient = 3
     LODOP.ADD_PRINT_HTM(
       printSettings.marginTop + 'mm',
       printSettings.marginLeft + 'mm',
@@ -31,22 +46,15 @@ export function buildPrintTask(
       '100%',
       html,
     )
-    console.log('[Print] SET_PRINT_PAGESIZE receipt:', { w: printSettings.paperWidth + 'mm', h: 45 })
-    LODOP.SET_PRINT_PAGESIZE(3, printSettings.paperWidth + 'mm', 45, '')
   } else {
-    // Standard: fixed size paper (A4/A5/third)
+    const contentHeight = printSettings.paperHeight - printSettings.marginTop - printSettings.marginBottom
     LODOP.ADD_PRINT_HTM(
       printSettings.marginTop + 'mm',
       printSettings.marginLeft + 'mm',
       contentWidth + 'mm',
-      (printSettings.paperHeight - printSettings.marginTop - printSettings.marginBottom) + 'mm',
+      contentHeight + 'mm',
       html,
     )
-    const orient = printSettings.orientation
-    const w = printSettings.paperWidth + 'mm'
-    const h = printSettings.paperHeight + 'mm'
-    console.log('[Print] SET_PRINT_PAGESIZE standard:', { orient, w, h, name: printSettings.lodopName })
-    LODOP.SET_PRINT_PAGESIZE(orient, w, h, printSettings.lodopName)
   }
 
   if (printSettings.copies > 1) {
