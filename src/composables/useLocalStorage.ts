@@ -44,6 +44,9 @@ function migrateStorage(data: StorageData): StorageData {
     if (template.printSettings && !template.printSettings.paperType) {
       template.printSettings.paperType = 'receipt'
     }
+    if (template.printSettings && !template.printSettings.lodopName) {
+      template.printSettings.lodopName = ''
+    }
   }
   return data
 }

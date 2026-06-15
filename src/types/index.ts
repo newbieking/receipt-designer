@@ -23,6 +23,7 @@ export interface PrintSettings {
   paperType: PaperType
   paperWidth: number
   paperHeight: number
+  lodopName: string
   orientation: 0 | 1
   marginTop: number
   marginBottom: number
@@ -36,7 +37,8 @@ export const defaultPrintSettings: PrintSettings = {
   printerName: '',
   paperType: 'receipt',
   paperWidth: 80,
-  paperHeight: 150,
+  paperHeight: 200,
+  lodopName: '',
   orientation: 0,
   marginTop: 5,
   marginBottom: 10,

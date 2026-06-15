@@ -13,16 +13,17 @@ interface PaperPreset {
   label: string
   paperType: PaperType
   w: number
-  h: number | null
+  h: number
+  lodopName: string
 }
 
 const presets: PaperPreset[] = [
-  { label: '58mm 小票', paperType: 'receipt', w: 58, h: null },
-  { label: '80mm 小票', paperType: 'receipt', w: 80, h: null },
-  { label: '自定义小票', paperType: 'receipt', w: 0, h: null },
-  { label: 'A4（210mm × 297mm）', paperType: 'A4', w: 210, h: 297 },
-  { label: 'A5（148mm × 210mm）', paperType: 'A5', w: 148, h: 210 },
-  { label: '三等分（241mm × 93mm）', paperType: 'third', w: 241, h: 93 },
+  { label: '58mm 小票', paperType: 'receipt', w: 58, h: 150, lodopName: '' },
+  { label: '80mm 小票', paperType: 'receipt', w: 80, h: 200, lodopName: '' },
+  { label: '自定义小票', paperType: 'receipt', w: 0, h: 200, lodopName: '' },
+  { label: 'A4（210mm × 297mm）', paperType: 'A4', w: 210, h: 297, lodopName: 'A4' },
+  { label: 'A5（148mm × 210mm）', paperType: 'A5', w: 148, h: 210, lodopName: 'A5' },
+  { label: '三等分（241mm × 93mm）', paperType: 'third', w: 241, h: 93, lodopName: '' },
 ]
 
 const isReceiptType = (t?: PaperType) => !t || t === 'receipt'
@@ -30,14 +31,13 @@ const isReceiptType = (t?: PaperType) => !t || t === 'receipt'
 function onPresetChange(label: string) {
   const preset = presets.find(p => p.label === label)
   if (!preset) return
-  const updates: Partial<PrintSettings> = { paperType: preset.paperType }
+  const updates: Partial<PrintSettings> = {
+    paperType: preset.paperType,
+    paperHeight: preset.h,
+    lodopName: preset.lodopName,
+  }
   if (preset.w > 0) {
     updates.paperWidth = preset.w
-  }
-  if (preset.h !== null) {
-    updates.paperHeight = preset.h
-  } else {
-    updates.paperHeight = 0
   }
   console.log('[Paper] preset:', label, '→ emit:', JSON.stringify(updates))
   emit('update', updates)

@@ -51,7 +51,7 @@ describe('Integration: Print Settings Persistence', () => {
     const ps = store.activeTemplate?.printSettings
     expect(ps).toBeTruthy()
     expect(ps?.paperWidth).toBe(80)
-    expect(ps?.paperHeight).toBe(150)
+    expect(ps?.paperHeight).toBe(200)
     expect(ps?.orientation).toBe(0)
     expect(ps?.copies).toBe(1)
     expect(ps?.marginTop).toBe(5)

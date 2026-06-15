@@ -20,8 +20,9 @@ export function buildPrintTask(
   const orient = printSettings.orientation
   const w = printSettings.paperWidth * 10
   const h = printSettings.paperHeight * 10
-  console.log('[Print] SET_PRINT_PAGESIZE:', { orient, w, h, rawW: printSettings.paperWidth, rawH: printSettings.paperHeight })
-  LODOP.SET_PRINT_PAGESIZE(orient, w, h, '')
+  const pageName = printSettings.lodopName || ''
+  console.log('[Print] SET_PRINT_PAGESIZE:', { orient, w, h, pageName, rawW: printSettings.paperWidth, rawH: printSettings.paperHeight })
+  LODOP.SET_PRINT_PAGESIZE(orient, w, h, pageName)
 
   const html = generatePrintHTML(layout, receiptWidth)
   const contentWidth = printSettings.paperWidth - printSettings.marginLeft - printSettings.marginRight
