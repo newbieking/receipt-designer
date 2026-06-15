@@ -36,11 +36,15 @@ function onPresetChange(label: string) {
   }
   if (preset.h !== null) {
     updates.paperHeight = preset.h
+  } else {
+    updates.paperHeight = 0
   }
+  console.log('[Paper] preset:', label, '→ emit:', JSON.stringify(updates))
   emit('update', updates)
 }
 
 function update(key: string, value: any) {
+  console.log('[Paper] input:', key, '=', value)
   emit('update', { [key]: value })
 }
 

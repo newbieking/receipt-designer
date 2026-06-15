@@ -13,12 +13,11 @@ export function buildPrintTask(
 
   LODOP.PRINT_INIT('receipt-designer-task')
 
-  LODOP.SET_PRINT_PAGESIZE(
-    printSettings.orientation,
-    printSettings.paperWidth * 10,
-    printSettings.paperHeight * 10,
-    '',
-  )
+  const orient = printSettings.orientation
+  const w = printSettings.paperWidth * 10
+  const h = printSettings.paperHeight * 10
+  console.log('[Print] SET_PRINT_PAGESIZE:', { orient, w, h, rawW: printSettings.paperWidth, rawH: printSettings.paperHeight })
+  LODOP.SET_PRINT_PAGESIZE(orient, w, h, 'Custom')
 
   if (printSettings.printerName) {
     LODOP.SET_PRINTER_INDEX(printSettings.printerName)

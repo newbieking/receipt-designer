@@ -225,6 +225,8 @@ export const useTemplateStore = defineStore('template', () => {
       ...activeTemplate.value.printSettings,
       ...settings,
     }
+    const ps = activeTemplate.value.printSettings
+    console.log('[Store] printSettings:', JSON.stringify({ paperType: ps.paperType, w: ps.paperWidth, h: ps.paperHeight, orient: ps.orientation }))
     activeTemplate.value.updatedAt = new Date().toISOString()
     syncStorage()
   }
