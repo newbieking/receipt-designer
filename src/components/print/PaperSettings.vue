@@ -39,8 +39,10 @@ function matchPreset(ps: PrintSettings): string {
 }
 
 const selectedPreset = ref(matchPreset(props.settings))
+let skipWatch = false
 
 watch(() => props.settings, (s) => {
+  if (skipWatch) { skipWatch = false; return }
   const matched = matchPreset(s)
   if (matched && matched !== selectedPreset.value) {
     selectedPreset.value = matched
@@ -54,6 +56,7 @@ const isCustomStandard = computed(() => !isReceipt.value && selectedPresetObj.va
 
 function onPresetChange(label: string) {
   selectedPreset.value = label
+  skipWatch = true
   const preset = presets.find((p) => p.label === label)
   if (!preset) return
   const updates: Partial<PrintSettings> = {
