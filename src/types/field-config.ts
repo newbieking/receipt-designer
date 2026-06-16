@@ -74,7 +74,6 @@ export const fieldDefaults: Record<FieldType, Record<string, any>> = {
       { key: 'memberPrice', label: '会员价', visible: true },
     ],
     showHeader: true,
-    isExtraInfo: false,
   },
 }
 
@@ -136,6 +135,5 @@ export const fieldSchemas: Record<FieldType, ConfigField[]> = {
   kvList: [],
   dishTable: [
     { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
-    { key: 'isExtraInfo', label: '附加信息', type: 'toggle', default: false },
   ],
 }

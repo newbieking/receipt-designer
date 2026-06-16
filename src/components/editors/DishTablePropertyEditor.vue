@@ -59,10 +59,6 @@ function update(key: string, value: any) {
       <span class="label">显示表头</span>
       <input type="checkbox" :checked="item.props.showHeader !== false" @change="update('showHeader', ($event.target as HTMLInputElement).checked)" />
     </label>
-    <label class="field">
-      <span class="label">附加信息（缩进品名列）</span>
-      <input type="checkbox" :checked="item.props.isExtraInfo === true" @change="update('isExtraInfo', ($event.target as HTMLInputElement).checked)" />
-    </label>
     <div class="columns-section">
       <span class="label">列配置</span>
       <div v-for="(col, index) in getColumns()" :key="col.key" class="column-row">
