@@ -41,6 +41,7 @@ const dockExpanded = ref(false)
   background: #fff;
   border-right: 1px solid #e0e0e0;
   overflow-y: auto;
+  grid-column: 1;
   grid-row: 1;
 }
 
@@ -48,9 +49,9 @@ const dockExpanded = ref(false)
   background: #f0f0f0;
   overflow-y: auto;
   padding: 24px;
-  padding-bottom: 80px;
   display: flex;
   justify-content: center;
+  grid-column: 2;
   grid-row: 1;
 }
 
@@ -68,6 +69,7 @@ const dockExpanded = ref(false)
   background: #fff;
   border-left: 1px solid #e0e0e0;
   overflow-y: auto;
+  grid-column: 3;
   grid-row: 1;
 }
 </style>

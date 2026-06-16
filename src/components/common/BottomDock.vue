@@ -62,11 +62,10 @@ function onUpdateRemote(value: boolean) {
 
 <style scoped>
 .bottom-dock {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
   z-index: 200;
+  position: relative;
 }
 
 .dock-bar {
@@ -103,6 +102,10 @@ function onUpdateRemote(value: boolean) {
 }
 
 .dock-drawer {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
   background: #fff;
   border-top: 1px solid #e0e0e0;
   box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
