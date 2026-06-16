@@ -50,12 +50,12 @@ describe('printTaskBuilder', () => {
     expect(result).toBe(true)
     expect(calls[0]).toBe('PRINT_INIT:receipt-designer-task')
     expect(calls[1]).toBe('SET_PRINTER_INDEX:HP Printer')
-    expect(calls[2]).toBe('SET_PRINT_PAGESIZE:3:800:0:')
+    expect(calls[2]).toBe('SET_PRINT_PAGESIZE:3:800:0:CreateCustomPage')
     expect(calls[3]).toBe('ADD_PRINT_HTM')
     expect(calls[4]).toBe('SET_PRINT_COPIES:2')
   })
 
-  it('uses 0,0,name for standard paper (A4)', () => {
+  it('uses 0,0,name for system paper name (A4)', () => {
     const calls: string[] = []
     ;(window as any).LODOP = {
       PRINT_INIT: () => {},
@@ -66,7 +66,7 @@ describe('printTaskBuilder', () => {
       PREVIEW: () => {},
       PRINT: () => {},
     }
-    const a4Settings: PrintSettings = { ...testSettings, lodopName: 'A4', paperWidth: 210, paperHeight: 297, orientation: 1 }
+    const a4Settings: PrintSettings = { ...testSettings, paperType: 'standard', lodopName: 'A4', paperWidth: 210, paperHeight: 297, orientation: 1 }
     buildPrintTask(mockLayout, a4Settings, 210)
     expect(calls[0]).toBe('SET_PRINT_PAGESIZE:1:0:0:A4')
   })

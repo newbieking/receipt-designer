@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import type { PrintSettings } from '@/types'
-import { useCLODOP } from '@/composables/useCLODOP'
-import { useTemplateStore } from '@/stores/templateStore'
 
 const props = defineProps<{
   settings: PrintSettings
@@ -11,9 +8,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [settings: Partial<PrintSettings>]
 }>()
-
-const { isAvailable, getLODOP, getPaperNames, loadPrinters, printers } = useCLODOP()
-const store = useTemplateStore()
 
 interface PaperPreset {
   label: string
@@ -24,29 +18,17 @@ interface PaperPreset {
 }
 
 const presets: PaperPreset[] = [
-  // Receipt: orient=3, height auto
-  { label: '58mm 小票', paperType: 'receipt', lodopName: '', w: 58, h: 0 },
-  { label: '76mm 小票', paperType: 'receipt', lodopName: '', w: 76, h: 0 },
-  { label: '80mm 小票', paperType: 'receipt', lodopName: '', w: 80, h: 0 },
-  { label: '自定义小票宽度', paperType: 'receipt', lodopName: '', w: 0, h: 0 },
-  // Standard: CreateCustomPage (fixed presets)
+  // Receipt: orient=3, height auto, CreateCustomPage
+  { label: '58mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 58, h: 0 },
+  { label: '76mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 76, h: 0 },
+  { label: '80mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 80, h: 0 },
+  { label: '自定义小票宽度', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 0, h: 0 },
+  // Standard: CreateCustomPage
   { label: 'A4（210×297mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 210, h: 297 },
   { label: 'A5（148×210mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 148, h: 210 },
   { label: '三等分（241×93mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 241, h: 93 },
   { label: '自定义纸张大小', paperType: 'standard', lodopName: 'CreateCustomPage', w: 0, h: 0 },
 ]
-
-const systemPaperNames = ref<string[]>([])
-
-async function loadPaperNames() {
-  if (!isAvailable.value) {
-    await loadPrinters()
-  }
-  const printerName = props.settings.printerName || ''
-  if (printerName) {
-    systemPaperNames.value = getPaperNames(printerName)
-  }
-}
 
 function currentPresetLabel(): string {
   const ps = props.settings
@@ -72,25 +54,6 @@ function onPresetChange(label: string) {
   emit('update', updates)
 }
 
-function onSystemPaperChange(name: string) {
-  if (name) {
-    emit('update', { lodopName: name, paperType: 'standard' })
-  } else {
-    // Back to custom size (CreateCustomPage)
-    const firstStd = presets.find((p) => p.paperType === 'standard')
-    emit('update', { lodopName: firstStd?.lodopName || 'CreateCustomPage', paperType: 'standard' })
-  }
-}
-
-function onPrinterChange(printerName: string) {
-  store.updatePrintSettings({ printerName })
-  if (printerName) {
-    systemPaperNames.value = getPaperNames(printerName)
-  } else {
-    systemPaperNames.value = []
-  }
-}
-
 function update(key: string, value: any) {
   emit('update', { [key]: value })
 }
@@ -99,21 +62,11 @@ const selectedPreset = currentPresetLabel()
 const selectedPresetObj = presets.find((p) => p.label === selectedPreset)
 const isReceipt = selectedPresetObj?.paperType === 'receipt' || props.settings.paperType === 'receipt'
 const isCustomReceipt = isReceipt && selectedPresetObj?.w === 0
-const isCustomStandard = !isReceipt && (selectedPresetObj?.w === 0 || selectedPreset === '系统纸张规格')
-const usesSystemName = !isReceipt && !!props.settings.lodopName && props.settings.lodopName !== 'CreateCustomPage'
+const isCustomStandard = !isReceipt && selectedPresetObj?.w === 0
 </script>
 
 <template>
   <div class="paper-settings">
-    <!-- Printer selector -->
-    <label class="field">
-      <span class="label">打印机</span>
-      <select :value="settings.printerName" @change="onPrinterChange(($event.target as HTMLSelectElement).value)">
-        <option value="">默认打印机</option>
-        <option v-for="p in printers" :key="p" :value="p">{{ p }}</option>
-      </select>
-    </label>
-
     <!-- Preset selector -->
     <label class="field required">
       <span class="label">纸张类型 <span class="req">*</span></span>
@@ -121,11 +74,8 @@ const usesSystemName = !isReceipt && !!props.settings.lodopName && props.setting
         <optgroup label="小票（宽度固定，高度不限）">
           <option v-for="p in presets.filter(p => p.paperType === 'receipt')" :key="p.label" :value="p.label">{{ p.label }}</option>
         </optgroup>
-        <optgroup label="标准纸张（固定尺寸，CreateCustomPage）">
+        <optgroup label="标准纸张（固定尺寸）">
           <option v-for="p in presets.filter(p => p.paperType === 'standard')" :key="p.label" :value="p.label">{{ p.label }}</option>
-        </optgroup>
-        <optgroup v-if="usesSystemName" label="系统纸张规格">
-          <option value="系统纸张规格">系统纸张规格（{{ settings.lodopName }}）</option>
         </optgroup>
       </select>
     </label>
@@ -141,7 +91,7 @@ const usesSystemName = !isReceipt && !!props.settings.lodopName && props.setting
     <p v-if="isReceipt" class="hint">高度由打印内容自动决定</p>
 
     <!-- Standard custom size -->
-    <div v-if="isCustomStandard && !usesSystemName">
+    <div v-if="isCustomStandard">
       <div class="row">
         <label class="field half">
           <span class="label">宽度 (mm)</span>
@@ -154,21 +104,6 @@ const usesSystemName = !isReceipt && !!props.settings.lodopName && props.setting
             @input="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))" />
         </label>
       </div>
-    </div>
-
-    <!-- System paper names from printer -->
-    <div v-if="!isReceipt">
-      <button class="btn-load-papers" @click="loadPaperNames">
-        {{ settings.printerName ? '获取"' + settings.printerName + '"支持的纸张' : '请先选择打印机' }}
-      </button>
-      <label v-if="systemPaperNames.length > 0" class="field" style="margin-top:8px;">
-        <span class="label">系统纸张规格（{{ systemPaperNames.length }} 种）</span>
-        <select :value="usesSystemName ? settings.lodopName : ''" @change="onSystemPaperChange(($event.target as HTMLSelectElement).value)">
-          <option value="">-- 使用固定预设 --</option>
-          <option v-for="name in systemPaperNames" :key="name" :value="name">{{ name }}</option>
-        </select>
-      </label>
-      <p v-if="usesSystemName" class="hint">使用系统纸张: {{ settings.lodopName }}（尺寸由系统定义）</p>
     </div>
 
     <!-- Orientation (standard only) -->
@@ -223,16 +158,6 @@ const usesSystemName = !isReceipt && !!props.settings.lodopName && props.setting
 .row { display: flex; gap: 8px; }
 .half { flex: 1; }
 .quarter { flex: 1; }
-.btn-load-papers {
-  padding: 6px 12px;
-  border: 1px dashed #2196f3;
-  border-radius: 4px;
-  background: #e3f2fd;
-  color: #1565c0;
-  cursor: pointer;
-  font-size: 12px;
-}
-.btn-load-papers:hover { background: #bbdefb; }
 input, select { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
 .required input, .required select { border-color: #b0bec5; background: #fafafa; }
 input:focus, select:focus { outline: none; border-color: #2196f3; box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15); }
