@@ -219,7 +219,7 @@ const rendererMap = {
         @dragleave="onDragLeave"
         @click.self="clearSelection"
       >
-        <DragOverlay />
+        <DragOverlay :zoom="zoom" />
         <template v-if="rows.length > 0">
           <div
             v-for="(row, rowIdx) in rows"

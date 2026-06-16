@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
 
+defineProps<{
+  zoom?: number
+}>()
+
 const { isDragging, guideLineTop, guideLineLeft, guideLineVertical } = useDragAndDrop()
 </script>
 
@@ -8,12 +12,12 @@ const { isDragging, guideLineTop, guideLineLeft, guideLineVertical } = useDragAn
   <div
     v-if="isDragging && guideLineVertical && guideLineLeft !== null"
     class="drag-guide-line-v"
-    :style="{ left: guideLineLeft + 'px' }"
+    :style="{ left: (guideLineLeft / (zoom || 1)) + 'px' }"
   />
   <div
     v-else-if="isDragging && !guideLineVertical && guideLineTop !== null"
     class="drag-guide-line-h"
-    :style="{ top: guideLineTop + 'px' }"
+    :style="{ top: (guideLineTop / (zoom || 1)) + 'px' }"
   />
 </template>
 
