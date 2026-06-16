@@ -7,6 +7,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   update: [props: Record<string, any>]
+  delete: []
 }>()
 
 function update(key: string, value: any) {
@@ -40,6 +41,7 @@ function update(key: string, value: any) {
       <span class="label">下边距 (px)</span>
       <input type="number" :value="item.props.marginBottom" min="0" max="100" @input="update('marginBottom', Number(($event.target as HTMLInputElement).value))" />
     </label>
+    <button class="btn-delete" @click="$emit('delete')">删除该行</button>
   </div>
 </template>
 
@@ -69,4 +71,7 @@ select {
   border-radius: 4px;
   font-size: 13px;
 }
+
+.btn-delete { padding: 8px; background: #ffebee; color: #e53935; border: 1px solid #ffcdd2; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 4px; }
+.btn-delete:hover { background: #ffcdd2; }
 </style>
