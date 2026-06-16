@@ -1,26 +1,17 @@
-import type { FieldRegistration, FieldType, LayoutItem, FieldValueData } from '@/types'
+import type { FieldRegistration, LayoutItem, FieldValueData } from '@/types'
 import { fieldDefaults, fieldSchemas } from '@/types/field-config'
-import { defaultMockItems, mockDataSources } from '@/types/mock-data'
+import { resolveFieldValue } from '@/scenarios'
 import { maskValue } from './maskUtils'
 
-const registrations = new Map<FieldType, FieldRegistration>()
+export { resolveFieldValue }
 
-const fieldLabels: Record<FieldType, string> = {
-  text: '文本',
-  kv: 'KV字段',
-  maskedKv: '脱敏KV',
-  divider: '分割线',
-  image: '图片',
-  qrcode: '二维码',
-  table: '表格',
-  kvList: 'KV列表',
-}
+const registrations = new Map<string, FieldRegistration>()
 
 export function registerField(registration: FieldRegistration): void {
   registrations.set(registration.type, registration)
 }
 
-export function getFieldRegistration(type: FieldType): FieldRegistration | undefined {
+export function getFieldRegistration(type: string): FieldRegistration | undefined {
   return registrations.get(type)
 }
 
@@ -28,22 +19,21 @@ export function getAllFieldTypes(): FieldRegistration[] {
   return Array.from(registrations.values())
 }
 
-export function getDefaultProps(type: FieldType): Record<string, any> {
-  return { ...fieldDefaults[type] }
+export function getDefaultProps(type: string): Record<string, any> {
+  const reg = registrations.get(type)
+  if (reg) return { ...reg.defaultProps }
+  return fieldDefaults[type] ? { ...fieldDefaults[type] } : {}
 }
 
-export function getConfigSchema(type: FieldType) {
+export function getConfigSchema(type: string) {
+  const reg = registrations.get(type)
+  if (reg) return reg.configSchema
   return fieldSchemas[type] || []
 }
 
-export function getFieldLabel(type: FieldType): string {
-  return fieldLabels[type] || type
-}
-
-export function resolveFieldValue(valueKey: string, data?: FieldValueData): string {
-  if (data && data[valueKey] !== undefined) return String(data[valueKey])
-  if (mockDataSources[valueKey]) return mockDataSources[valueKey]
-  return valueKey || '***'
+export function getFieldLabel(type: string): string {
+  const reg = registrations.get(type)
+  return reg ? reg.label : type
 }
 
 export function toInlineHTML(item: LayoutItem, data?: FieldValueData): string {
@@ -52,7 +42,8 @@ export function toInlineHTML(item: LayoutItem, data?: FieldValueData): string {
   return reg.toInlineHTML(item.props, data)
 }
 
-// Inline HTML generators per field type
+// ── Inline HTML generators (generic) ──────────────────────
+
 function escapeHTML(str: string): string {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -105,33 +96,20 @@ function tableToHTML(props: Record<string, any>): string {
   const columns = Array.isArray(props.columns) && props.columns.length > 0
     ? props.columns
     : [
-        { key: 'name', label: '品名', visible: true },
+        { key: 'name', label: '名称', visible: true },
         { key: 'price', label: '单价', visible: true },
         { key: 'quantity', label: '数量', visible: true },
         { key: 'subtotal', label: '小计', visible: true },
       ]
 
   const visibleCols = columns.filter((c: any) => c.visible !== false)
-  const rows = defaultMockItems
 
   const headerCells = visibleCols
     .map((c: any) => `<th style="text-align:left;border-bottom:1px solid #000;padding:2px 4px;">${escapeHTML(c.label)}</th>`)
     .join('')
   const header = props.showHeader !== false ? `<thead><tr>${headerCells}</tr></thead>` : ''
 
-  const bodyRows = rows
-    .map((row: any) => {
-      const cells = visibleCols
-        .map((c: any) => {
-          const val = row[c.key]
-          const display = typeof val === 'number' ? val.toFixed(2) : String(val ?? '')
-          const align = c.key === 'name' ? 'left' : 'right'
-          return `<td style="text-align:${align};padding:2px 4px;">${escapeHTML(display)}</td>`
-        })
-        .join('')
-      return `<tr>${cells}</tr>`
-    })
-    .join('')
+  const bodyRows = `<tr>${visibleCols.map((c: any) => `<td style="text-align:${c.key === 'name' ? 'left' : 'right'};padding:2px 4px;">—</td>`).join('')}</tr>`
 
   return `<table style="width:100%;border-collapse:collapse;font-size:12px;">${header}<tbody>${bodyRows}</tbody></table>`
 }
@@ -148,45 +126,8 @@ function kvListToHTML(props: Record<string, any>, data?: FieldValueData): string
   return rows
 }
 
-function dishTableToHTML(props: Record<string, any>): string {
-  const columns = Array.isArray(props.columns) && props.columns.length > 0
-    ? props.columns
-    : [
-        { key: 'name', label: '品项', visible: true },
-        { key: 'price', label: '单价', visible: true },
-        { key: 'quantity', label: '数量', visible: true },
-        { key: 'subtotal', label: '小计', visible: true },
-        { key: 'discountPrice', label: '优惠价', visible: true },
-        { key: 'memberPrice', label: '会员价', visible: true },
-      ]
+// ── Register built-in (generic) field types ───────────────
 
-  const visibleCols = columns.filter((c: any) => c.visible !== false)
-  const rows = defaultMockItems
-
-  const headerCells = visibleCols
-    .map((c: any) => `<th style="text-align:left;border-bottom:1px solid #000;padding:2px 4px;">${escapeHTML(c.label)}</th>`)
-    .join('')
-  const header = props.showHeader !== false ? `<thead><tr>${headerCells}</tr></thead>` : ''
-
-  const bodyRows = rows
-    .map((row: any) => {
-      const cells = visibleCols
-        .map((c: any) => {
-          const val = row[c.key]
-          const display = typeof val === 'number' ? val.toFixed(2) : String(val ?? '')
-          const align = c.key === 'name' ? 'left' : 'right'
-          const indent = (c.key === 'name' && row.isExtra) ? 'padding-left:16px;' : ''
-          return `<td style="text-align:${align};padding:2px 4px;${indent}">${escapeHTML(display)}</td>`
-        })
-        .join('')
-      return `<tr>${cells}</tr>`
-    })
-    .join('')
-
-  return `<table style="width:100%;border-collapse:collapse;font-size:12px;">${header}<tbody>${bodyRows}</tbody></table>`
-}
-
-// Register all built-in field types
 registerField({ type: 'text', label: '文本', defaultProps: fieldDefaults.text, configSchema: fieldSchemas.text, toInlineHTML: textToHTML })
 registerField({ type: 'kv', label: 'KV字段', defaultProps: fieldDefaults.kv, configSchema: fieldSchemas.kv, toInlineHTML: kvToHTML })
 registerField({ type: 'maskedKv', label: '脱敏KV', defaultProps: fieldDefaults.maskedKv, configSchema: fieldSchemas.maskedKv, toInlineHTML: maskedKvToHTML })
@@ -195,4 +136,3 @@ registerField({ type: 'image', label: '图片', defaultProps: fieldDefaults.imag
 registerField({ type: 'qrcode', label: '二维码', defaultProps: fieldDefaults.qrcode, configSchema: fieldSchemas.qrcode, toInlineHTML: qrcodeToHTML })
 registerField({ type: 'table', label: '表格', defaultProps: fieldDefaults.table, configSchema: fieldSchemas.table, toInlineHTML: tableToHTML })
 registerField({ type: 'kvList', label: 'KV列表', defaultProps: fieldDefaults.kvList, configSchema: fieldSchemas.kvList, toInlineHTML: kvListToHTML })
-registerField({ type: 'dishTable', label: '菜品表格', defaultProps: fieldDefaults.dishTable, configSchema: fieldSchemas.dishTable, toInlineHTML: dishTableToHTML })

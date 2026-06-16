@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LayoutItem } from '@/types'
-import { defaultMockItems } from '@/types/mock-data'
+import { defaultMockItems } from '../mock-data'
 
 defineProps<{
   item: LayoutItem

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { LayoutItem } from '@/types'
-import { defaultMockItems } from '@/types/mock-data'
 
 defineProps<{
   item: LayoutItem
@@ -11,15 +10,17 @@ defineEmits<{
   select: []
 }>()
 
+const defaultColumns = [
+  { key: 'name', label: '名称', visible: true },
+  { key: 'price', label: '单价', visible: true },
+  { key: 'quantity', label: '数量', visible: true },
+  { key: 'subtotal', label: '小计', visible: true },
+]
+
 function getVisibleColumns(item: LayoutItem) {
   const cols = Array.isArray(item.props.columns) && item.props.columns.length > 0
     ? item.props.columns
-    : [
-        { key: 'name', label: '品名', visible: true },
-        { key: 'price', label: '单价', visible: true },
-        { key: 'quantity', label: '数量', visible: true },
-        { key: 'subtotal', label: '小计', visible: true },
-      ]
+    : defaultColumns
   return cols.filter((c: any) => c.visible !== false)
 }
 </script>
@@ -39,9 +40,9 @@ function getVisibleColumns(item: LayoutItem) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(row, i) in defaultMockItems" :key="i">
+        <tr>
           <td v-for="col in getVisibleColumns(item)" :key="col.key" :class="'col-' + col.key">
-            {{ typeof row[col.key as keyof typeof row] === 'number' ? (row[col.key as keyof typeof row] as number).toFixed(2) : row[col.key as keyof typeof row] }}
+            —
           </td>
         </tr>
       </tbody>

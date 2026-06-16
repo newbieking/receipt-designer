@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { getBusinessFieldGroups } from '@/types/business-fields'
-import type { BusinessFieldDef } from '@/types/business-fields'
+import { getScenarioFieldGroups } from '@/scenarios'
+import type { BusinessFieldDef } from '@/types/scenario'
 import { useTemplateStore } from '@/stores/templateStore'
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
 
 const store = useTemplateStore()
 const { startLibraryDrag } = useDragAndDrop()
-const businessGroups = getBusinessFieldGroups()
+const businessGroups = getScenarioFieldGroups()
 
 const typeIcons: Record<string, string> = {
   text: '📝',

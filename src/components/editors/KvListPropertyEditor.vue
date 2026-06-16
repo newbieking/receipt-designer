@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { LayoutItem } from '@/types'
-import { mockDataSources } from '@/types/mock-data'
 
 const props = defineProps<{
   item: LayoutItem
@@ -10,8 +9,6 @@ const emit = defineEmits<{
   update: [props: Record<string, any>]
   delete: []
 }>()
-
-const dataSourceKeys = Object.keys(mockDataSources)
 
 interface KvListItem {
   label: string
@@ -62,14 +59,6 @@ function moveItem(index: number, direction: number) {
           class="item-label-input"
           @input="updateItem(index, 'label', ($event.target as HTMLInputElement).value)"
         />
-        <select
-          :value="kvItem.valueKey"
-          class="item-value-select"
-          @change="updateItem(index, 'valueKey', ($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">-- 数据源 --</option>
-          <option v-for="key in dataSourceKeys" :key="key" :value="key">{{ key }}</option>
-        </select>
         <div class="item-actions">
           <button :disabled="index === 0" @click="moveItem(index, -1)">↑</button>
           <button :disabled="index === getItems().length - 1" @click="moveItem(index, 1)">↓</button>
@@ -88,7 +77,6 @@ function moveItem(index: number, direction: number) {
 .items-section { display: flex; flex-direction: column; gap: 8px; }
 .item-row { display: flex; align-items: center; gap: 4px; padding: 4px; background: #f8f8f8; border-radius: 4px; }
 .item-label-input { flex: 1; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px; }
-.item-value-select { flex: 1; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px; }
 .item-actions { display: flex; gap: 2px; }
 .item-actions button { padding: 2px 6px; border: 1px solid #ddd; border-radius: 3px; background: #fff; cursor: pointer; font-size: 12px; }
 .item-actions button:disabled { opacity: 0.3; cursor: not-allowed; }

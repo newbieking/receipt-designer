@@ -5,6 +5,7 @@ import { useDragAndDrop } from '@/composables/useDragAndDrop'
 import { buildDropContext, resolveDropAction } from '@/utils/dropRules'
 import { executeDropAction } from '@/utils/dropActions'
 import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
+import { getScenarioRendererMap } from '@/scenarios'
 import DragOverlay from '@/components/common/DragOverlay.vue'
 import TextFieldRenderer from '@/components/fields/TextFieldRenderer.vue'
 import KvFieldRenderer from '@/components/fields/KvFieldRenderer.vue'
@@ -14,7 +15,6 @@ import ImageFieldRenderer from '@/components/fields/ImageFieldRenderer.vue'
 import QRCodeFieldRenderer from '@/components/fields/QRCodeFieldRenderer.vue'
 import TableFieldRenderer from '@/components/fields/TableFieldRenderer.vue'
 import KvListFieldRenderer from '@/components/fields/KvListFieldRenderer.vue'
-import DishTableFieldRenderer from '@/components/fields/DishTableFieldRenderer.vue'
 
 const store = useTemplateStore()
 const {
@@ -196,7 +196,7 @@ const rendererMap = {
   qrcode: QRCodeFieldRenderer,
   table: TableFieldRenderer,
   kvList: KvListFieldRenderer,
-  dishTable: DishTableFieldRenderer,
+  ...getScenarioRendererMap(),
 }
 </script>
 

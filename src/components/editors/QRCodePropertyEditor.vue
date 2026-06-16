@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { LayoutItem } from '@/types'
-import { mockDataSources } from '@/types/mock-data'
 
-const props = defineProps<{
+defineProps<{
   item: LayoutItem
 }>()
 
@@ -11,7 +10,6 @@ const emit = defineEmits<{
   delete: []
 }>()
 
-const dataSourceKeys = Object.keys(mockDataSources)
 const sizeOptions = [30, 40, 50, 60]
 
 function update(key: string, value: any) {
@@ -25,13 +23,6 @@ function update(key: string, value: any) {
       <span class="label">尺寸</span>
       <select :value="item.props.size" @change="update('size', Number(($event.target as HTMLSelectElement).value))">
         <option v-for="s in sizeOptions" :key="s" :value="s">{{ s }}×{{ s }}</option>
-      </select>
-    </label>
-    <label class="field">
-      <span class="label">内容数据源</span>
-      <select :value="item.props.contentKey" @change="update('contentKey', ($event.target as HTMLSelectElement).value)">
-        <option value="">-- 请选择 --</option>
-        <option v-for="key in dataSourceKeys" :key="key" :value="key">{{ key }} ({{ mockDataSources[key] }})</option>
       </select>
     </label>
     <button class="btn-delete" @click="$emit('delete')">删除该行</button>

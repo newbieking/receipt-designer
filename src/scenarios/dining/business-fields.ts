@@ -1,12 +1,4 @@
-import type { FieldType } from './index'
-
-export interface BusinessFieldDef {
-  key: string
-  label: string
-  type: FieldType
-  group: string
-  defaultProps: Record<string, any>
-}
+import type { BusinessFieldDef, BusinessFieldGroup } from '@/types/scenario'
 
 const businessFields: BusinessFieldDef[] = [
   // ── 基础信息 ──────────────────────────────────
@@ -118,7 +110,6 @@ const businessFields: BusinessFieldDef[] = [
         { key: 'memberPrice', label: '会员价', visible: true },
       ],
       showHeader: true,
-      isExtraInfo: false,
       marginTop: 4,
       marginBottom: 4,
     },
@@ -300,11 +291,6 @@ const businessFields: BusinessFieldDef[] = [
     defaultProps: { src: '', stretch: false, color: '#000000', width: 60, height: 60, marginTop: 4, marginBottom: 4 },
   },
 ]
-
-export interface BusinessFieldGroup {
-  label: string
-  fields: BusinessFieldDef[]
-}
 
 export function getBusinessFieldGroups(): BusinessFieldGroup[] {
   const groupMap = new Map<string, BusinessFieldDef[]>()

@@ -1,6 +1,6 @@
-import type { ConfigField, FieldType } from './index'
+import type { ConfigField } from './index'
 
-export const fieldDefaults: Record<FieldType, Record<string, any>> = {
+export const fieldDefaults: Record<string, Record<string, any>> = {
   text: {
     content: '文本内容',
     fontSize: 12,
@@ -54,7 +54,7 @@ export const fieldDefaults: Record<FieldType, Record<string, any>> = {
   },
   table: {
     columns: [
-      { key: 'name', label: '品名', visible: true },
+      { key: 'name', label: '名称', visible: true },
       { key: 'price', label: '单价', visible: true },
       { key: 'quantity', label: '数量', visible: true },
       { key: 'subtotal', label: '小计', visible: true },
@@ -64,20 +64,9 @@ export const fieldDefaults: Record<FieldType, Record<string, any>> = {
   kvList: {
     items: [],
   },
-  dishTable: {
-    columns: [
-      { key: 'name', label: '品项', visible: true },
-      { key: 'price', label: '单价', visible: true },
-      { key: 'quantity', label: '数量', visible: true },
-      { key: 'subtotal', label: '小计', visible: true },
-      { key: 'discountPrice', label: '优惠价', visible: true },
-      { key: 'memberPrice', label: '会员价', visible: true },
-    ],
-    showHeader: true,
-  },
 }
 
-export const fieldSchemas: Record<FieldType, ConfigField[]> = {
+export const fieldSchemas: Record<string, ConfigField[]> = {
   text: [
     { key: 'content', label: '文本内容', type: 'text', default: '文本内容' },
     { key: 'fontSize', label: '字号', type: 'select', options: ['12', '16', '20', '24'], default: 12 },
@@ -90,7 +79,6 @@ export const fieldSchemas: Record<FieldType, ConfigField[]> = {
   ],
   kv: [
     { key: 'label', label: '标签', type: 'text', default: '字段' },
-    { key: 'valueKey', label: '数据源', type: 'select', options: [], default: '' },
     { key: 'fontSize', label: '字号', type: 'select', options: ['12', '16', '20', '24'], default: 12 },
     { key: 'color', label: '颜色', type: 'select', options: ['#000000', '#ff0000'], default: '#000000' },
     { key: 'align', label: '对齐方式', type: 'select', options: ['left', 'center', 'right'], default: 'left' },
@@ -101,7 +89,6 @@ export const fieldSchemas: Record<FieldType, ConfigField[]> = {
   ],
   maskedKv: [
     { key: 'label', label: '标签', type: 'text', default: '字段' },
-    { key: 'valueKey', label: '数据源', type: 'select', options: [], default: '' },
     { key: 'masked', label: '脱敏展示', type: 'toggle', default: false },
     { key: 'fontSize', label: '字号', type: 'select', options: ['12', '16', '20', '24'], default: 12 },
     { key: 'color', label: '颜色', type: 'select', options: ['#000000', '#ff0000'], default: '#000000' },
@@ -127,13 +114,9 @@ export const fieldSchemas: Record<FieldType, ConfigField[]> = {
   ],
   qrcode: [
     { key: 'size', label: '尺寸', type: 'select', options: ['30', '40', '50', '60'], default: 40 },
-    { key: 'contentKey', label: '内容数据源', type: 'select', options: [], default: '' },
   ],
   table: [
     { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
   ],
   kvList: [],
-  dishTable: [
-    { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
-  ],
 }

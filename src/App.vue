@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import DesignerLayout from '@/components/layout/DesignerLayout.vue'
+import { provideScenario } from '@/scenarios'
+import { diningScenario } from '@/scenarios/dining'
+
+provideScenario(diningScenario)
 </script>
 
 <template>

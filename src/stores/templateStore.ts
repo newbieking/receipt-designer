@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { ReceiptTemplate, LayoutItem, FieldType, PrintSettings } from '@/types'
+import type { ReceiptTemplate, LayoutItem, PrintSettings } from '@/types'
 import { defaultPrintSettings } from '@/types'
 import { loadFromStorage, saveToStorage } from '@/composables/useLocalStorage'
 import { getDefaultProps } from '@/utils/fieldRegistry'
+import { getActiveScenario } from '@/scenarios'
 
 export const useTemplateStore = defineStore('template', () => {
   const storage = loadFromStorage()
@@ -39,23 +40,12 @@ export const useTemplateStore = defineStore('template', () => {
   }
 
   function createDefaultTemplate(): ReceiptTemplate {
+    const scenario = getActiveScenario()
+    const layout = scenario ? scenario.createDefaultLayout() : []
     return {
       id: crypto.randomUUID(),
       name: '默认小票模板',
-      layout: [
-        { id: crypto.randomUUID(), type: 'image', props: { ...getDefaultProps('image'), src: '', width: 60, height: 60 }, visible: true },
-        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '店铺名称', valueKey: 'storeName', fontSize: 20, bold: true, align: 'center' }, visible: true },
-        { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: 'TEL: 010-12345678', fontSize: 12, align: 'center', color: '#000000' }, visible: true },
-        { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider'), lineStyle: 'dashed' }, visible: true },
-        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '流水号', valueKey: 'transactionNo' }, visible: true },
-        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '下单时间', valueKey: 'orderTime' }, visible: true },
-        { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider') }, visible: true },
-        { id: crypto.randomUUID(), type: 'table', props: { ...getDefaultProps('table') }, visible: true },
-        { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider'), lineStyle: 'dashed' }, visible: true },
-        { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '支付金额', valueKey: 'totalAmount' }, visible: true },
-        { id: crypto.randomUUID(), type: 'maskedKv', props: { ...getDefaultProps('maskedKv'), label: '手机号', valueKey: 'phone', masked: true }, visible: true },
-        { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: '谢谢惠顾，欢迎再来！', fontSize: 12, align: 'center', marginTop: 10 }, visible: true },
-      ],
+      layout,
       receiptWidth: 80,
       printSettings: { ...defaultPrintSettings },
       version: 1,
@@ -106,7 +96,7 @@ export const useTemplateStore = defineStore('template', () => {
     }
   }
 
-  function addField(type: FieldType, index?: number, rowId?: string) {
+  function addField(type: string, index?: number, rowId?: string) {
     if (!activeTemplate.value) return
     const item: LayoutItem = {
       id: crypto.randomUUID(),
@@ -125,7 +115,7 @@ export const useTemplateStore = defineStore('template', () => {
     return item
   }
 
-  function addBusinessField(type: FieldType, props: Record<string, any>, index?: number, rowId?: string) {
+  function addBusinessField(type: string, props: Record<string, any>, index?: number, rowId?: string) {
     if (!activeTemplate.value) return
     const item: LayoutItem = {
       id: crypto.randomUUID(),

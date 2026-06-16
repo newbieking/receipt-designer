@@ -1,4 +1,7 @@
-export type FieldType = 'text' | 'kv' | 'maskedKv' | 'divider' | 'image' | 'qrcode' | 'table' | 'kvList' | 'dishTable'
+export const BASE_FIELD_TYPES = ['text', 'kv', 'maskedKv', 'divider', 'image', 'qrcode', 'table', 'kvList'] as const
+export type BaseFieldType = typeof BASE_FIELD_TYPES[number]
+
+export type FieldType = string
 
 export type FieldValueData = Record<string, string | number>
 
@@ -9,6 +12,7 @@ export interface LayoutItem {
   visible: boolean
   rowId?: string
   widthRatio?: number
+  businessKey?: string
 }
 
 export interface LayoutRow {
@@ -65,14 +69,6 @@ export interface StorageData {
   activeTemplateId: string | null
 }
 
-export interface MockItem {
-  name: string
-  price?: number
-  quantity?: number
-  subtotal?: number
-  isExtra?: boolean
-}
-
 export interface ConfigField {
   key: string
   label: string
@@ -95,7 +91,7 @@ export interface KvListItem {
 }
 
 export interface FieldRegistration {
-  type: FieldType
+  type: string
   label: string
   icon?: string
   defaultProps: Record<string, any>

@@ -1,8 +1,8 @@
 ---
 name: business-component-layer
-description: Restructure a generic component system into domain-specific business components with mock data, parameter binding, and a template registry — hiding base types from end users.
+description: Restructure a generic component system into domain-specific business components with mock data, parameter binding, and a template registry — hiding base types from end users. Includes Scenario Provider pattern for full framework/business separation.
 source: auto-skill
-extracted_at: '2026-06-15T13:40:00.000Z'
+extracted_at: '2026-06-16T09:30:12.887Z'
 ---
 
 # Business Component Layer

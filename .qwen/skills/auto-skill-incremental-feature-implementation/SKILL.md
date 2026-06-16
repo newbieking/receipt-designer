@@ -259,6 +259,8 @@ adding new types like `maskedKv`, `qrcode`, `table`, `kvList`), follow this sequ
 - `resolveFieldValue(valueKey, data?)` resolves: `data[valueKey]` → `mockDataSources[valueKey]` → raw key
 - `generatePrintHTML(layout, width, data?)` accepts optional `FieldValueData` for print-time injection
 - Design-time always uses mock data; print-time can override with real data
+- `valueKey`/`contentKey` are **developer-only config** — set via `business-fields.ts` defaultProps,
+  NOT exposed in PropertyEditor UI. See `hide-dev-config-from-ui` skill for the removal pattern.
 
 **Masking pattern** (for MaskedKV):
 - `maskValue(value)`: preserve first 3 + last 4 chars, replace middle with `*`
