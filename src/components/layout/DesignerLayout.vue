@@ -47,12 +47,12 @@ const dockExpanded = ref(false)
 
 .panel-center {
   background: #f0f0f0;
-  overflow-y: auto;
-  padding: 24px;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   grid-column: 2;
   grid-row: 1;
+  position: relative;
 }
 
 .center-content {
