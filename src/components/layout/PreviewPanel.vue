@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useTemplateStore } from '@/stores/templateStore'
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
-import { generatePrintHTML } from '@/utils/generatePrintHTML'
 import { buildDropContext, resolveDropAction } from '@/utils/dropRules'
 import { executeDropAction } from '@/utils/dropActions'
 import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
@@ -124,20 +123,6 @@ const rendererMap = {
   table: TableFieldRenderer,
   kvList: KvListFieldRenderer,
 }
-
-const exportedHTML = ref<string | null>(null)
-
-function exportHTML() {
-  if (!store.activeTemplate) return
-  exportedHTML.value = generatePrintHTML(
-    store.activeLayout,
-    store.activeTemplate.receiptWidth,
-  )
-}
-
-function closeExport() {
-  exportedHTML.value = null
-}
 </script>
 
 <template>
@@ -183,16 +168,6 @@ function closeExport() {
       </template>
       <p v-else class="placeholder">将左侧字段拖拽到此处</p>
     </div>
-    <button class="btn-export" @click="exportHTML">保存并预览打印</button>
-    <div v-if="exportedHTML !== null" class="export-modal">
-      <div class="export-modal-content">
-        <div class="export-header">
-          <h3>打印 HTML 输出</h3>
-          <button class="btn-close" @click="closeExport">×</button>
-        </div>
-        <pre class="export-code">{{ exportedHTML }}</pre>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -230,74 +205,5 @@ function closeExport() {
   font-size: 14px;
   text-align: center;
   padding: 40px 0;
-}
-
-.btn-export {
-  margin-top: 12px;
-  width: 100%;
-  padding: 10px;
-  background: #2196f3;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.btn-export:hover {
-  background: #1976d2;
-}
-
-.export-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.export-modal-content {
-  background: #fff;
-  border-radius: 8px;
-  width: 80%;
-  max-width: 700px;
-  max-height: 80vh;
-  overflow: auto;
-  padding: 20px;
-}
-
-.export-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.export-header h3 {
-  font-size: 16px;
-  color: #333;
-}
-
-.btn-close {
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  color: #666;
-}
-
-.export-code {
-  background: #f5f5f5;
-  padding: 12px;
-  border-radius: 4px;
-  font-size: 12px;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
 }
 </style>

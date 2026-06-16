@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import FieldLibrary from './FieldLibrary.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import PropertyPanel from './PropertyPanel.vue'
 import TemplateSelector from '@/components/common/TemplateSelector.vue'
-import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
+import BottomDock from '@/components/common/BottomDock.vue'
+
+const dockExpanded = ref(false)
 </script>
 
 <template>
@@ -15,12 +18,12 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
     <main class="panel-center">
       <div class="center-content">
         <PreviewPanel />
-        <PrintSettingsPanel />
       </div>
     </main>
     <aside class="panel-right">
       <PropertyPanel />
     </aside>
+    <BottomDock :expanded="dockExpanded" @toggle="dockExpanded = !dockExpanded" />
   </div>
 </template>
 
@@ -28,6 +31,7 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
 .designer-layout {
   display: grid;
   grid-template-columns: 240px 1fr 280px;
+  grid-template-rows: 1fr auto;
   height: 100vh;
   width: 100%;
   background: #f5f5f5;
@@ -37,14 +41,17 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
   background: #fff;
   border-right: 1px solid #e0e0e0;
   overflow-y: auto;
+  grid-row: 1;
 }
 
 .panel-center {
   background: #f0f0f0;
   overflow-y: auto;
   padding: 24px;
+  padding-bottom: 80px;
   display: flex;
   justify-content: center;
+  grid-row: 1;
 }
 
 .center-content {
@@ -61,5 +68,6 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
   background: #fff;
   border-left: 1px solid #e0e0e0;
   overflow-y: auto;
+  grid-row: 1;
 }
 </style>
