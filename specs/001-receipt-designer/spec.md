@@ -507,23 +507,44 @@ All field types share common base properties: `marginTop`,
   on a row with other fields. For standalone rows, the field
   always occupies the full width.
 
-#### Paper Type & Height
+#### Paper Size Configuration
 
-- **FR-041**: System MUST distinguish between receipt-type papers
-  and standard-format papers.
+Paper size configuration has two layers: **fixed presets** and
+**system paper names**.
 
-- **FR-041a**: Receipt-type papers (58mm, 80mm, custom receipt)
-  MUST only display and configure paper width. The paper height
-  is auto-determined by content (template height). The height
-  input field MUST be hidden for receipt types.
+##### Layer 1: Fixed Presets (hardcoded, environment-independent)
 
-- **FR-041b**: Standard-format papers (A4: 210×297mm, A5:
-  148×210mm, 三等分: 241×93mm) MUST display both width and height
-  with fixed predefined dimensions.
+- **FR-041**: System MUST provide fixed paper presets that do not
+  vary across user environments.
 
-- **FR-041c**: The paper size preset selector MUST categorize
-  presets by type: receipt presets (show width only) and standard
-  presets (show width × height).
+- **FR-041a**: Receipt presets MUST include: 58mm, 76mm, 80mm,
+  and custom width. Receipt height is unlimited — determined by
+  content at print time. Height input MUST be hidden for receipt
+  presets.
+
+- **FR-041b**: Standard presets MUST include: A4 (210×297mm),
+  A5 (148×210mm), 三等分 (241×93mm), and custom size. Custom
+  size uses `CreateCustomPage` to register in the OS. Standard
+  presets display both width and height.
+
+- **FR-041c**: The preset selector MUST categorize presets into
+  two groups: "小票（宽度固定，高度不限）" and "标准纸张（固定尺寸）".
+
+##### Layer 2: System Paper Names (user-environment-specific)
+
+- **FR-041d**: System MUST allow users to select a printer and
+  then retrieve the list of paper names supported by that
+  printer from the operating system. Users select a paper name
+  from this list to set the paper size, bypassing fixed presets.
+
+- **FR-041e**: When a system paper name is selected, the print
+  settings MUST call `SET_PRINT_PAGESIZE(orient, 0, 0, name)`
+  with width=0 and height=0, letting CLODOP resolve dimensions
+  from the OS paper definition.
+
+- **FR-041f**: The system paper name selector MUST only appear
+  when the user selects the "自定义纸张大小" standard preset.
+  Selecting a system paper name overrides custom width/height.
 
 #### Drag-and-Drop Interaction
 

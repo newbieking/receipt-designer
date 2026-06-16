@@ -44,30 +44,36 @@ Print configuration embedded in each ReceiptTemplate.
 
 | Field       | Type      | Default      | Constraints                    |
 |-------------|-----------|--------------|--------------------------------|
-| printerName | `string`  | `''`         | Selected printer name or index |
-| paperWidth  | `number`  | `80`         | 20–500 (mm)                   |
-| paperHeight | `number`  | `150`        | 20–1000 (mm)                  |
-| orientation | `number`  | `0`          | 0 = Portrait, 1 = Landscape   |
-| marginTop   | `number`  | `5`          | 0–50 (mm)                     |
-| marginBottom| `number`  | `5`          | 0–50 (mm)                     |
-| marginLeft  | `number`  | `5`          | 0–50 (mm)                     |
-| marginRight | `number`  | `5`          | 0–50 (mm)                     |
-| copies      | `number`  | `1`          | 1–99                           |
-| remotePreview| `boolean`| `false`      | Whether to use PREVIEW(1)      |
-| paperType   | `PaperType`| `'receipt'`| `'receipt' | 'A4' | 'A5' | 'third'` |
+| printerName | `string`  | `''`         | Selected printer name          |
+| paperType   | `'receipt'\|'standard'` | `'receipt'` | Paper category                 |
+| lodopName   | `string`  | `''`         | CLODOP paper name or 'CreateCustomPage' |
+| paperWidth  | `number`  | `80`         | 20–500 (mm), 0 if using lodopName |
+| paperHeight | `number`  | `0`          | 0 for receipt (auto), mm for standard |
+| orientation | `0\|1\|2` | `0`          | 0=auto, 1=portrait, 2=landscape |
 
-### PaperType (Enum)
+### Paper Configuration Architecture
 
-```typescript
-type PaperType = 'receipt' | 'A4' | 'A5' | 'third'
-```
+Two layers: **fixed presets** and **system paper names**.
 
-| Value     | Behavior                       | Dimensions            |
-|-----------|--------------------------------|-----------------------|
-| `receipt` | Width only; height = content   | Configurable width    |
-| `A4`      | Fixed width × height           | 210mm × 297mm         |
-| `A5`      | Fixed width × height           | 148mm × 210mm         |
-| `third`   | Fixed width × height           | 241mm × 93mm          |
+**Fixed Presets** (hardcoded, environment-independent):
+
+| Preset           | paperType  | lodopName | paperWidth | paperHeight | CLODOP Call |
+|------------------|------------|-----------|------------|-------------|-------------|
+| 58mm 小票        | `'receipt'`| `''`      | 58         | 0           | `SET_PRINT_PAGESIZE(3, 580, 0, '')` |
+| 76mm 小票        | `'receipt'`| `''`      | 76         | 0           | `SET_PRINT_PAGESIZE(3, 760, 0, '')` |
+| 80mm 小票        | `'receipt'`| `''`      | 80         | 0           | `SET_PRINT_PAGESIZE(3, 800, 0, '')` |
+| 自定义小票宽度   | `'receipt'`| `''`      | custom     | 0           | `SET_PRINT_PAGESIZE(3, w*10, 0, '')` |
+| A4               | `'standard'`| `'A4'`   | 210        | 297         | `SET_PRINT_PAGESIZE(1, 0, 0, 'A4')` |
+| A5               | `'standard'`| `'A5'`   | 148        | 210         | `SET_PRINT_PAGESIZE(1, 0, 0, 'A5')` |
+| 三等分           | `'standard'`| `''`     | 241        | 93          | `SET_PRINT_PAGESIZE(1, 2410, 930, 'CreateCustomPage')` |
+| 自定义纸张大小   | `'standard'`| `'CreateCustomPage'`| custom | custom | `SET_PRINT_PAGESIZE(orient, w*10, h*10, 'CreateCustomPage')` |
+
+**System Paper Names** (user-environment-specific):
+
+User selects a printer → retrieves supported paper names from OS →
+selects a paper name → `SET_PRINT_PAGESIZE(orient, 0, 0, name)`.
+Common names: A3, A4, A5, A6, B4 (JIS), B5 (JIS), Letter, Legal,
+Tabloid, Executive.
 
 ### LayoutItem
 

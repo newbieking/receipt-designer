@@ -16,7 +16,7 @@ export interface LayoutRow {
   items: LayoutItem[]
 }
 
-export type PaperType = 'receipt' | 'A4' | 'A5' | 'third'
+export type PaperType = 'receipt' | 'standard'
 
 export interface PrintSettings {
   printerName: string

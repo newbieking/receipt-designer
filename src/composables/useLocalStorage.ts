@@ -39,14 +39,18 @@ function migrateStorage(data: StorageData): StorageData {
   if (!Array.isArray(data.templates)) {
     data.templates = []
   }
-  // Migrate printSettings: add paperType if missing
+  // Migrate printSettings
   for (const template of data.templates) {
-    if (template.printSettings && !template.printSettings.paperType) {
-      template.printSettings.paperType = 'receipt'
+    if (!template.printSettings) continue
+    const ps = template.printSettings
+
+    // Migrate old PaperType enum values to new 'receipt' | 'standard'
+    if (ps.paperType && ps.paperType !== 'receipt' && ps.paperType !== 'standard') {
+      ps.lodopName = ps.paperType === 'A4' ? 'A4' : ps.paperType === 'A5' ? 'A5' : ''
+      ps.paperType = 'standard'
     }
-    if (template.printSettings && !template.printSettings.lodopName) {
-      template.printSettings.lodopName = ''
-    }
+    if (!ps.paperType) ps.paperType = 'receipt'
+    if (!ps.lodopName) ps.lodopName = ''
   }
   return data
 }
