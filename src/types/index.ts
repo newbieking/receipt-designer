@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'kv' | 'maskedKv' | 'divider' | 'image' | 'qrcode' | 'table' | 'kvList'
+export type FieldType = 'text' | 'kv' | 'maskedKv' | 'divider' | 'image' | 'qrcode' | 'table' | 'kvList' | 'dishTable'
 
 export type FieldValueData = Record<string, string | number>
 
@@ -67,9 +67,10 @@ export interface StorageData {
 
 export interface MockItem {
   name: string
-  price: number
-  quantity: number
-  subtotal: number
+  price?: number
+  quantity?: number
+  subtotal?: number
+  isExtraInfo?: boolean
 }
 
 export interface ConfigField {

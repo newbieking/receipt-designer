@@ -64,6 +64,18 @@ export const fieldDefaults: Record<FieldType, Record<string, any>> = {
   kvList: {
     items: [],
   },
+  dishTable: {
+    columns: [
+      { key: 'name', label: '品项', visible: true },
+      { key: 'price', label: '单价', visible: true },
+      { key: 'quantity', label: '数量', visible: true },
+      { key: 'subtotal', label: '小计', visible: true },
+      { key: 'discountPrice', label: '优惠价', visible: true },
+      { key: 'memberPrice', label: '会员价', visible: true },
+    ],
+    showHeader: true,
+    isExtraInfo: false,
+  },
 }
 
 export const fieldSchemas: Record<FieldType, ConfigField[]> = {
@@ -122,4 +134,8 @@ export const fieldSchemas: Record<FieldType, ConfigField[]> = {
     { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
   ],
   kvList: [],
+  dishTable: [
+    { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
+    { key: 'isExtraInfo', label: '附加信息', type: 'toggle', default: false },
+  ],
 }

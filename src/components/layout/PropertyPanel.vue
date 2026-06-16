@@ -8,6 +8,7 @@ import ImagePropertyEditor from '@/components/editors/ImagePropertyEditor.vue'
 import QRCodePropertyEditor from '@/components/editors/QRCodePropertyEditor.vue'
 import TablePropertyEditor from '@/components/editors/TablePropertyEditor.vue'
 import KvListPropertyEditor from '@/components/editors/KvListPropertyEditor.vue'
+import DishTablePropertyEditor from '@/components/editors/DishTablePropertyEditor.vue'
 
 const store = useTemplateStore()
 
@@ -20,6 +21,7 @@ const editorMap: Record<string, any> = {
   qrcode: QRCodePropertyEditor,
   table: TablePropertyEditor,
   kvList: KvListPropertyEditor,
+  dishTable: DishTablePropertyEditor,
 }
 
 function onFieldUpdate(props: Record<string, any>) {

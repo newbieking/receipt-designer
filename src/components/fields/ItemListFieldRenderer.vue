@@ -30,9 +30,9 @@ defineEmits<{
       <tbody>
         <tr v-for="(row, i) in defaultMockItems" :key="i">
           <td class="col-name">{{ row.name }}</td>
-          <td class="col-price">{{ row.price.toFixed(2) }}</td>
-          <td class="col-qty">{{ row.quantity }}</td>
-          <td class="col-subtotal">{{ row.subtotal.toFixed(2) }}</td>
+          <td class="col-price">{{ row.price != null ? row.price.toFixed(2) : '' }}</td>
+          <td class="col-qty">{{ row.quantity ?? '' }}</td>
+          <td class="col-subtotal">{{ row.subtotal != null ? row.subtotal.toFixed(2) : '' }}</td>
         </tr>
       </tbody>
     </table>

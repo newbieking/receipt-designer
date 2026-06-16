@@ -106,7 +106,7 @@ const businessFields: BusinessFieldDef[] = [
   {
     key: 'dishTable',
     label: '菜品',
-    type: 'table',
+    type: 'dishTable',
     group: '菜品信息',
     defaultProps: {
       columns: [
@@ -118,6 +118,7 @@ const businessFields: BusinessFieldDef[] = [
         { key: 'memberPrice', label: '会员价', visible: true },
       ],
       showHeader: true,
+      isExtraInfo: false,
       marginTop: 4,
       marginBottom: 4,
     },
