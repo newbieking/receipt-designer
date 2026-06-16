@@ -21,15 +21,19 @@ export function buildPrintTask(
   const lodopName = ps.lodopName
 
   // SET_PRINT_PAGESIZE BEFORE ADD_PRINT_HTM
-  if (lodopName) {
-    // Standard paper (A4/A5): width=0, height=0, let system resolve via name
+  if (lodopName === 'CreateCustomPage') {
+    // Custom fixed size: use CreateCustomPage to register in Windows
     const orient = ps.orientation || 1
-    console.log('[Print] SET_PRINT_PAGESIZE standard:', { orient, name: lodopName })
+    const w = ps.paperWidth * 10
+    const h = ps.paperHeight * 10
+    LODOP.SET_PRINT_PAGESIZE(orient, w, h, 'CreateCustomPage')
+  } else if (lodopName) {
+    // Standard paper (A4/A5): width=0, height=0, system resolves via name
+    const orient = ps.orientation || 1
     LODOP.SET_PRINT_PAGESIZE(orient, 0, 0, lodopName)
   } else {
     // Receipt: orient=3 (width fixed, height auto)
     const w = ps.paperWidth * 10
-    console.log('[Print] SET_PRINT_PAGESIZE receipt:', { orient: 3, w })
     LODOP.SET_PRINT_PAGESIZE(3, w, 0, '')
   }
 
