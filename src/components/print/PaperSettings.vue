@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { PrintSettings } from '@/types'
 
 const props = defineProps<{
@@ -29,29 +29,38 @@ const presets: PaperPreset[] = [
   { label: '自定义纸张大小', paperType: 'standard', lodopName: 'CreateCustomPage', w: 0, h: 0 },
 ]
 
-const selectedPreset = computed(() => {
-  const ps = props.settings
+function matchPreset(ps: PrintSettings): string {
   return presets.find((p) => {
     if (p.lodopName !== ps.lodopName) return false
     if (p.paperType !== ps.paperType) return false
     if (p.w > 0) return p.w === ps.paperWidth
     return true
   })?.label ?? ''
-})
+}
+
+const selectedPreset = ref(matchPreset(props.settings))
+
+watch(() => props.settings, (s) => {
+  const matched = matchPreset(s)
+  if (matched && matched !== selectedPreset.value) {
+    selectedPreset.value = matched
+  }
+}, { deep: true })
 
 const selectedPresetObj = computed(() => presets.find((p) => p.label === selectedPreset.value))
-const isReceipt = computed(() => selectedPresetObj.value?.paperType === 'receipt' || props.settings.paperType === 'receipt')
+const isReceipt = computed(() => selectedPresetObj.value?.paperType === 'receipt')
 const isCustomReceipt = computed(() => isReceipt.value && selectedPresetObj.value?.w === 0)
 const isCustomStandard = computed(() => !isReceipt.value && selectedPresetObj.value?.w === 0)
 
 function onPresetChange(label: string) {
+  selectedPreset.value = label
   const preset = presets.find((p) => p.label === label)
   if (!preset) return
   const updates: Partial<PrintSettings> = {
     paperType: preset.paperType,
     lodopName: preset.lodopName,
     paperHeight: preset.h,
-    orientation: preset.paperType === 'receipt' ? 1 : 1,
+    orientation: 1,
   }
   if (preset.w > 0) {
     updates.paperWidth = preset.w
