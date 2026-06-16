@@ -48,8 +48,8 @@ const MIN_ZOOM = 0.25
 const MAX_ZOOM = 3
 
 const viewportStyle = computed(() => ({
-  transform: `translate(${panX.value}px, ${panY.value}px) scale(${zoom.value})`,
-  transformOrigin: '0 0',
+  zoom: zoom.value,
+  transform: `translate(${panX.value / zoom.value}px, ${panY.value / zoom.value}px)`,
 }))
 
 let isPanning = false
@@ -99,9 +99,9 @@ function onCanvasWheel(event: WheelEvent) {
   const delta = event.deltaY > 0 ? 0.9 : 1.1
   const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, oldZoom * delta))
 
-  // Zoom toward mouse position
-  panX.value = mouseX - (mouseX - panX.value) * (newZoom / oldZoom)
-  panY.value = mouseY - (mouseY - panY.value) * (newZoom / oldZoom)
+  // Zoom toward mouse position (CSS zoom aware)
+  panX.value = panX.value * (newZoom / oldZoom)
+  panY.value = panY.value * (newZoom / oldZoom)
   zoom.value = newZoom
 }
 
@@ -278,7 +278,6 @@ const rendererMap = {
   align-items: flex-start;
   padding: 40px;
   min-height: 100%;
-  will-change: transform;
 }
 
 .receipt-preview {
