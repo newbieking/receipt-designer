@@ -55,6 +55,22 @@ describe('printTaskBuilder', () => {
     expect(calls[4]).toBe('SET_PRINT_COPIES:2')
   })
 
+  it('uses 0,0,name for standard paper (A4)', () => {
+    const calls: string[] = []
+    ;(window as any).LODOP = {
+      PRINT_INIT: () => {},
+      SET_PRINT_PAGESIZE: (...args: any[]) => { calls.push(`SET_PRINT_PAGESIZE:${args.join(':')}`) },
+      SET_PRINT_COPIES: () => {},
+      SET_PRINTER_INDEX: () => {},
+      ADD_PRINT_HTM: () => {},
+      PREVIEW: () => {},
+      PRINT: () => {},
+    }
+    const a4Settings: PrintSettings = { ...testSettings, lodopName: 'A4', paperWidth: 210, paperHeight: 297, orientation: 1 }
+    buildPrintTask(mockLayout, a4Settings, 210)
+    expect(calls[0]).toBe('SET_PRINT_PAGESIZE:1:0:0:A4')
+  })
+
   it('calls PREVIEW() for standard preview', () => {
     const calls: string[] = []
     ;(window as any).LODOP = {

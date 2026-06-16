@@ -34,18 +34,16 @@ async function handleTest() {
 
   const ps = props.printSettings
   const isReceipt = !ps.lodopName
-  const w = ps.paperWidth * 10
-  const h = isReceipt ? 0 : ps.paperHeight * 10
-  const orient = isReceipt ? 3 : (ps.orientation || 1)
 
   console.log('[TEST] === CLODOP API 测试开始 ===')
-  console.log('[TEST] 参数:', JSON.stringify({ orient, w, h, lodopName: ps.lodopName, printer: ps.printerName }))
+  console.log('[TEST] 参数:', JSON.stringify({
+    lodopName: ps.lodopName, paperWidth: ps.paperWidth, paperHeight: ps.paperHeight,
+    orientation: ps.orientation, printer: ps.printerName,
+  }))
 
-  // Step 1: PRINT_INIT
   LODOP.PRINT_INIT('CLODOP-API-Test')
   console.log('[TEST] 1. PRINT_INIT ✓')
 
-  // Step 2: SET_PRINTER_INDEX (if selected)
   if (ps.printerName) {
     LODOP.SET_PRINTER_INDEX(ps.printerName)
     console.log('[TEST] 2. SET_PRINTER_INDEX(' + ps.printerName + ') ✓')
@@ -53,24 +51,35 @@ async function handleTest() {
     console.log('[TEST] 2. SET_PRINTER_INDEX 跳过(未选择打印机)')
   }
 
-  // Step 3: SET_PRINT_PAGESIZE
-  LODOP.SET_PRINT_PAGESIZE(orient, w, h, ps.lodopName || '')
-  console.log('[TEST] 3. SET_PRINT_PAGESIZE(' + orient + ', ' + w + ', ' + h + ', "' + (ps.lodopName || '') + '") ✓')
+  // SET_PRINT_PAGESIZE per CLODOP doc:
+  //   Standard paper: orient, 0, 0, "A4"  (name resolves system size)
+  //   Receipt:        3, width*10, 0, ""   (width fixed, height auto)
+  if (ps.lodopName) {
+    const orient = ps.orientation || 1
+    LODOP.SET_PRINT_PAGESIZE(orient, 0, 0, ps.lodopName)
+    console.log('[TEST] 3. SET_PRINT_PAGESIZE(' + orient + ', 0, 0, "' + ps.lodopName + '") ✓')
+  } else {
+    const w = ps.paperWidth * 10
+    LODOP.SET_PRINT_PAGESIZE(3, w, 0, '')
+    console.log('[TEST] 3. SET_PRINT_PAGESIZE(3, ' + w + ', 0, "") ✓')
+  }
 
-  // Step 4: ADD_PRINT_HTM (simple test content)
   const testHTML = '<div style="font-size:14px;padding:10mm;">'
     + '<h2>CLODOP API 测试</h2>'
-    + '<p>纸张宽度: ' + ps.paperWidth + 'mm (' + w + ' 0.1mm)</p>'
-    + '<p>纸张高度: ' + (isReceipt ? '自适应' : ps.paperHeight + 'mm (' + h + ' 0.1mm)') + '</p>'
-    + '<p>打印方向: ' + orient + ' (' + (orient === 3 ? '纵向自适应' : orient === 1 ? '纵向固定' : orient === 2 ? '横向固定' : '不定') + ')</p>'
-    + '<p>纸张名: "' + (ps.lodopName || '(空)') + '"</p>'
+    + '<p>纸张名: ' + (ps.lodopName || '(空=receipt)') + '</p>'
+    + '<p>纸张宽度: ' + ps.paperWidth + 'mm</p>'
+    + '<p>纸张高度: ' + ps.paperHeight + 'mm' + (isReceipt ? ' (自适应)' : '') + '</p>'
+    + '<p>打印方向: ' + (ps.lodopName ? (ps.orientation === 1 ? '纵向' : '横向') : '3(自适应高)') + '</p>'
     + '<p>打印机: ' + (ps.printerName || '默认') + '</p>'
-    + '<hr/><p>如果纸张大小正确应用，请继续调试正式打印流程。</p>'
+    + '<hr/><p>请检查纸张大小是否与所选预设匹配。</p>'
     + '</div>'
-  LODOP.ADD_PRINT_HTM('10mm', '10mm', '100%', '100%', testHTML)
+  if (isReceipt) {
+    LODOP.ADD_PRINT_HTM('10mm', '10mm', (ps.paperWidth - 20) + 'mm', '100%', testHTML)
+  } else {
+    LODOP.ADD_PRINT_HTM('10mm', '10mm', (ps.paperWidth - 20) + 'mm', (ps.paperHeight - 20) + 'mm', testHTML)
+  }
   console.log('[TEST] 4. ADD_PRINT_HTM ✓')
 
-  // Step 5: PREVIEW
   LODOP.PREVIEW()
   console.log('[TEST] 5. PREVIEW() ✓')
   console.log('[TEST] === CLODOP API 测试结束 ===')

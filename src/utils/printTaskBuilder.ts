@@ -11,54 +11,55 @@ export function buildPrintTask(
   const LODOP = getLODOP()
   if (!LODOP) return false
 
-  const isReceipt = !printSettings.lodopName
-
   LODOP.PRINT_INIT('receipt-designer-task')
 
   if (printSettings.printerName) {
     LODOP.SET_PRINTER_INDEX(printSettings.printerName)
   }
 
-  // SET_PRINT_PAGESIZE MUST be called BEFORE ADD_PRINT_HTM (per official samples)
-  if (isReceipt) {
-    // Receipt: orient=3 (width fixed, height auto), 0.1mm units
-    const w = printSettings.paperWidth * 10
-    console.log('[Print] receipt SET_PRINT_PAGESIZE:', { orient: 3, w, h: 0 })
-    LODOP.SET_PRINT_PAGESIZE(3, w, 0, '')
+  const ps = printSettings
+  const lodopName = ps.lodopName
+
+  // SET_PRINT_PAGESIZE BEFORE ADD_PRINT_HTM
+  if (lodopName) {
+    // Standard paper (A4/A5): width=0, height=0, let system resolve via name
+    const orient = ps.orientation || 1
+    console.log('[Print] SET_PRINT_PAGESIZE standard:', { orient, name: lodopName })
+    LODOP.SET_PRINT_PAGESIZE(orient, 0, 0, lodopName)
   } else {
-    // Standard: orient from settings, use paper name for fallback
-    const orient = printSettings.orientation || 1
-    const w = printSettings.paperWidth * 10
-    const h = printSettings.paperHeight * 10
-    const name = printSettings.lodopName
-    console.log('[Print] standard SET_PRINT_PAGESIZE:', { orient, w, h, name })
-    LODOP.SET_PRINT_PAGESIZE(orient, w, h, name)
+    // Receipt: orient=3 (width fixed, height auto)
+    const w = ps.paperWidth * 10
+    console.log('[Print] SET_PRINT_PAGESIZE receipt:', { orient: 3, w })
+    LODOP.SET_PRINT_PAGESIZE(3, w, 0, '')
   }
 
+  // ADD_PRINT_HTM
   const html = generatePrintHTML(layout, receiptWidth)
-  const contentWidth = printSettings.paperWidth - printSettings.marginLeft - printSettings.marginRight
+  const contentWidth = ps.paperWidth - ps.marginLeft - ps.marginRight
 
-  if (isReceipt) {
+  if (!lodopName) {
+    // Receipt: height 100% (continuous paper)
     LODOP.ADD_PRINT_HTM(
-      printSettings.marginTop + 'mm',
-      printSettings.marginLeft + 'mm',
+      ps.marginTop + 'mm',
+      ps.marginLeft + 'mm',
       contentWidth + 'mm',
       '100%',
       html,
     )
   } else {
-    const contentHeight = printSettings.paperHeight - printSettings.marginTop - printSettings.marginBottom
+    // Standard: fixed content area
+    const contentHeight = ps.paperHeight - ps.marginTop - ps.marginBottom
     LODOP.ADD_PRINT_HTM(
-      printSettings.marginTop + 'mm',
-      printSettings.marginLeft + 'mm',
+      ps.marginTop + 'mm',
+      ps.marginLeft + 'mm',
       contentWidth + 'mm',
       contentHeight + 'mm',
       html,
     )
   }
 
-  if (printSettings.copies > 1) {
-    LODOP.SET_PRINT_COPIES(printSettings.copies)
+  if (ps.copies > 1) {
+    LODOP.SET_PRINT_COPIES(ps.copies)
   }
 
   return true
@@ -71,11 +72,9 @@ export function previewPrint(
 ): boolean {
   const success = buildPrintTask(layout, printSettings, receiptWidth)
   if (!success) return false
-
   const { getLODOP } = useCLODOP()
   const LODOP = getLODOP()
   if (!LODOP) return false
-
   if (printSettings.remotePreview) {
     LODOP.PREVIEW(1)
   } else {
@@ -91,11 +90,9 @@ export function directPrint(
 ): boolean {
   const success = buildPrintTask(layout, printSettings, receiptWidth)
   if (!success) return false
-
   const { getLODOP } = useCLODOP()
   const LODOP = getLODOP()
   if (!LODOP) return false
-
   LODOP.PRINT()
   return true
 }
