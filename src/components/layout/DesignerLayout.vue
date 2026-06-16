@@ -53,6 +53,8 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
   gap: 16px;
   margin: 0 auto;
   align-items: center;
+  width: 100%;
+  max-width: 700px;
 }
 
 .panel-right {
