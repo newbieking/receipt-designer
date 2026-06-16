@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const store = useTemplateStore()
 
 const printSettings = computed(() => store.activeTemplate?.printSettings ?? {
-  printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 200, lodopName: '', orientation: 0,
+  printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 200, lodopName: 'CreateCustomPage', orientation: 1 as const,
   marginTop: 5, marginBottom: 5, marginLeft: 5, marginRight: 5,
   copies: 1, remotePreview: false,
 })

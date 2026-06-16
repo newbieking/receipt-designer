@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { PrintSettings } from '@/types'
 
 const props = defineProps<{
@@ -18,19 +19,17 @@ interface PaperPreset {
 }
 
 const presets: PaperPreset[] = [
-  // Receipt: orient=3, height auto, CreateCustomPage
   { label: '58mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 58, h: 0 },
   { label: '76mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 76, h: 0 },
   { label: '80mm 小票', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 80, h: 0 },
   { label: '自定义小票宽度', paperType: 'receipt', lodopName: 'CreateCustomPage', w: 0, h: 0 },
-  // Standard: CreateCustomPage
   { label: 'A4（210×297mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 210, h: 297 },
   { label: 'A5（148×210mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 148, h: 210 },
   { label: '三等分（241×93mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 241, h: 93 },
   { label: '自定义纸张大小', paperType: 'standard', lodopName: 'CreateCustomPage', w: 0, h: 0 },
 ]
 
-function currentPresetLabel(): string {
+const selectedPreset = computed(() => {
   const ps = props.settings
   return presets.find((p) => {
     if (p.lodopName !== ps.lodopName) return false
@@ -38,7 +37,12 @@ function currentPresetLabel(): string {
     if (p.w > 0) return p.w === ps.paperWidth
     return true
   })?.label ?? ''
-}
+})
+
+const selectedPresetObj = computed(() => presets.find((p) => p.label === selectedPreset.value))
+const isReceipt = computed(() => selectedPresetObj.value?.paperType === 'receipt' || props.settings.paperType === 'receipt')
+const isCustomReceipt = computed(() => isReceipt.value && selectedPresetObj.value?.w === 0)
+const isCustomStandard = computed(() => !isReceipt.value && selectedPresetObj.value?.w === 0)
 
 function onPresetChange(label: string) {
   const preset = presets.find((p) => p.label === label)
@@ -47,7 +51,7 @@ function onPresetChange(label: string) {
     paperType: preset.paperType,
     lodopName: preset.lodopName,
     paperHeight: preset.h,
-    orientation: preset.paperType === 'receipt' ? 0 : 1,
+    orientation: preset.paperType === 'receipt' ? 1 : 1,
   }
   if (preset.w > 0) {
     updates.paperWidth = preset.w
@@ -63,12 +67,6 @@ function onPresetChange(label: string) {
 function update(key: string, value: any) {
   emit('update', { [key]: value })
 }
-
-const selectedPreset = currentPresetLabel()
-const selectedPresetObj = presets.find((p) => p.label === selectedPreset)
-const isReceipt = selectedPresetObj?.paperType === 'receipt' || props.settings.paperType === 'receipt'
-const isCustomReceipt = isReceipt && selectedPresetObj?.w === 0
-const isCustomStandard = !isReceipt && selectedPresetObj?.w === 0
 </script>
 
 <template>

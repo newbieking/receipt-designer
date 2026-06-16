@@ -37,7 +37,7 @@ export function buildPrintTask(
   const html = generatePrintHTML(layout, receiptWidth)
   const contentWidth = ps.paperWidth - ps.marginLeft - ps.marginRight
 
-  if (!lodopName) {
+  if (ps.paperType === 'receipt') {
     // Receipt: height 100% (continuous paper)
     LODOP.ADD_PRINT_HTM(
       ps.marginTop + 'mm',

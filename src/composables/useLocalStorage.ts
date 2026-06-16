@@ -46,11 +46,12 @@ function migrateStorage(data: StorageData): StorageData {
 
     // Migrate old PaperType enum values to new 'receipt' | 'standard'
     if (ps.paperType && ps.paperType !== 'receipt' && ps.paperType !== 'standard') {
-      ps.lodopName = ps.paperType === 'A4' ? 'A4' : ps.paperType === 'A5' ? 'A5' : ''
       ps.paperType = 'standard'
+      ps.lodopName = 'CreateCustomPage'
     }
     if (!ps.paperType) ps.paperType = 'receipt'
-    if (!ps.lodopName) ps.lodopName = ''
+    if (!ps.lodopName) ps.lodopName = 'CreateCustomPage'
+    if (!ps.orientation || ps.orientation === 0) ps.orientation = 1
   }
   return data
 }

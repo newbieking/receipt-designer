@@ -29,7 +29,7 @@ const printSettings = computed(() => store.activeTemplate?.printSettings)
 const previewStyle = computed(() => {
   const ps = printSettings.value
   if (!ps) return {}
-  const isLandscape = ps.orientation === 1
+  const isLandscape = ps.orientation === 2
   const displayWidth = isLandscape ? ps.paperHeight : ps.paperWidth
   return { width: `${displayWidth}mm` }
 })

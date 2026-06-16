@@ -52,7 +52,7 @@ describe('Integration: Print Settings Persistence', () => {
     expect(ps).toBeTruthy()
     expect(ps?.paperWidth).toBe(80)
     expect(ps?.paperHeight).toBe(200)
-    expect(ps?.orientation).toBe(0)
+    expect(ps?.orientation).toBe(1)
     expect(ps?.copies).toBe(1)
     expect(ps?.marginTop).toBe(5)
     expect(ps?.remotePreview).toBe(false)

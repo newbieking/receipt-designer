@@ -24,7 +24,7 @@ export interface PrintSettings {
   paperWidth: number
   paperHeight: number
   lodopName: string
-  orientation: 0 | 1
+  orientation: 1 | 2
   marginTop: number
   marginBottom: number
   marginLeft: number
@@ -39,7 +39,7 @@ export const defaultPrintSettings: PrintSettings = {
   paperWidth: 80,
   paperHeight: 200,
   lodopName: '',
-  orientation: 0,
+  orientation: 1,
   marginTop: 5,
   marginBottom: 10,
   marginLeft: 5,

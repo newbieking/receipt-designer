@@ -12,7 +12,7 @@ const testSettings: PrintSettings = {
   printerName: 'HP Printer',
   paperWidth: 80,
   paperHeight: 200,
-  orientation: 0,
+  orientation: 1,
   marginTop: 10,
   marginBottom: 10,
   marginLeft: 5,
