@@ -222,6 +222,49 @@ When existing tests break due to new default state:
 2. Use `find()` instead of index `[0]` when default data exists
 3. Adjust count assertions (+1 for default template)
 
+### Field Type Restructure Pattern
+
+When the user requests reorganizing the field type system (e.g., renaming `toggle` → `kv`,
+adding new types like `maskedKv`, `qrcode`, `table`, `kvList`), follow this sequence:
+
+1. **Types first**: Update `FieldType` union in `types/index.ts`. Add new type aliases
+   (e.g., `FieldValueData`). Old types must be removed from the union immediately so
+   compile errors guide the migration.
+
+2. **Field config**: Update `fieldDefaults` and `fieldSchemas` in `types/field-config.ts`
+   with defaults and schemas for each new type. Remove old type entries.
+
+3. **Mock data**: Add `mockDataSources` map in `types/mock-data.ts` — a `Record<string, string>`
+   mapping data keys (e.g., `orderTime`, `phone`) to realistic sample values for
+   design-time preview.
+
+4. **Registry**: Update `fieldRegistry.ts`:
+   - Register new types with `toInlineHTML` implementations
+   - Unregister removed types
+   - Add `resolveFieldValue(key, data?)` that checks injected data first, then mock data,
+     falling back to the raw key string
+
+5. **Store**: Update `createDefaultTemplate()` to use new field types. Existing localStorage
+   data with old type names needs migration logic in `useLocalStorage.ts` (check `version`
+   field, map old type names to new ones).
+
+6. **Components**: Create new FieldRenderers and PropertyEditors. Update `rendererMap` in
+   PreviewPanel and `editorMap` in PropertyPanel.
+
+7. **Tests**: Update existing tests that reference old type names. Add new tests for each
+   new field type.
+
+**Parameter injection pattern**: For fields that accept runtime data (KV, MaskedKV, QRCode):
+- Each field has a `valueKey` prop that maps to a `mockDataSources` key
+- `resolveFieldValue(valueKey, data?)` resolves: `data[valueKey]` → `mockDataSources[valueKey]` → raw key
+- `generatePrintHTML(layout, width, data?)` accepts optional `FieldValueData` for print-time injection
+- Design-time always uses mock data; print-time can override with real data
+
+**Masking pattern** (for MaskedKV):
+- `maskValue(value)`: preserve first 3 + last 4 chars, replace middle with `*`
+- Values < 8 chars return as-is
+- Masking is a toggle (`masked: boolean`) in the field props
+
 ## Anti-Patterns
 
 - ❌ Rewriting existing tasks.md from scratch (loses completion state)
@@ -232,3 +275,7 @@ When existing tests break due to new default state:
   clear necessity (prefer new files)
 - ❌ Forgetting to update the task count in the header
 - ❌ Not running existing tests after implementation
+- ❌ Leaving old type names in the `FieldType` union "for compatibility" —
+  remove them so compile errors force complete migration
+- ❌ Hardcoding mock values in renderers instead of using the centralized
+  `mockDataSources` map — this prevents real data injection at print time
