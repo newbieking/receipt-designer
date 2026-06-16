@@ -63,7 +63,6 @@ export function buildDropContext(
 // ── Entry point ─────────────────────────────────────────
 
 export function resolveDropAction(ctx: DropContext): DropAction | null {
-  debugger
   if (ctx.result.isFromLibrary) {
     return resolveLibraryDrop(ctx)
   }
