@@ -36,7 +36,6 @@ function onUpdateRemote(value: boolean) {
 
 <template>
   <div class="bottom-dock">
-    <!-- Drawer: expands upward -->
     <transition name="slide-up">
       <div v-if="expanded" class="dock-drawer">
         <div class="drawer-content">
@@ -52,35 +51,14 @@ function onUpdateRemote(value: boolean) {
       </div>
     </transition>
 
-    <!-- Dock bar -->
     <div class="dock-bar">
-      <button class="dock-btn dock-btn-settings" :class="{ active: expanded }" @click="emit('toggle')">
+      <div class="dock-spacer" />
+      <button class="dock-btn" :class="{ active: expanded }" @click="emit('toggle')">
         🖨️ 打印设置
-      </button>
-      <button class="dock-btn dock-btn-preview" @click="handlePreview">
-        💾 保存并预览打印
       </button>
     </div>
   </div>
 </template>
-
-<script lang="ts">
-import { previewPrint } from '@/utils/printTaskBuilder'
-
-export default {
-  methods: {
-    handlePreview() {
-      const store = useTemplateStore()
-      if (!store.activeTemplate) return
-      previewPrint(
-        store.activeLayout,
-        store.activeTemplate.printSettings,
-        store.activeTemplate.receiptWidth,
-      )
-    },
-  },
-}
-</script>
 
 <style scoped>
 .bottom-dock {
@@ -93,45 +71,41 @@ export default {
 
 .dock-bar {
   display: flex;
-  gap: 8px;
-  padding: 10px 16px;
-  background: #263238;
-  box-shadow: 0 -2px 8px rgba(0,0,0,0.2);
+  align-items: center;
+  padding: 8px 16px;
+  background: #fafafa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.dock-spacer {
+  flex: 1;
 }
 
 .dock-btn {
-  padding: 10px 20px;
-  border: none;
+  padding: 8px 20px;
+  border: 1px solid #ddd;
   border-radius: 6px;
+  background: #fff;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  transition: background 0.2s;
+  color: #555;
+  transition: all 0.2s;
 }
-
-.dock-btn-settings {
-  background: #37474f;
-  color: #b0bec5;
+.dock-btn:hover {
+  border-color: #2196f3;
+  color: #2196f3;
 }
-.dock-btn-settings:hover,
-.dock-btn-settings.active {
-  background: #455a64;
-  color: #fff;
-}
-
-.dock-btn-preview {
-  background: #2196f3;
-  color: #fff;
-  flex: 1;
-}
-.dock-btn-preview:hover {
-  background: #1976d2;
+.dock-btn.active {
+  background: #e3f2fd;
+  border-color: #2196f3;
+  color: #1565c0;
 }
 
 .dock-drawer {
   background: #fff;
   border-top: 1px solid #e0e0e0;
-  box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
   max-height: 60vh;
   overflow-y: auto;
 }
