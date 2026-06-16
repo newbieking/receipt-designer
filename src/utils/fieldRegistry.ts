@@ -92,7 +92,7 @@ function dividerToHTML(props: Record<string, any>): string {
 function imageToHTML(props: Record<string, any>): string {
   if (!props.src) return ''
   const widthStyle = props.stretch ? 'width:100%;' : `width:${props.width}px;height:${props.height}px;`
-  return `<img src="${escapeHTML(props.src)}" style="${widthStyle}" />`
+  return `<div style="text-align:center;"><img src="${escapeHTML(props.src)}" style="${widthStyle}" /></div>`
 }
 
 function qrcodeToHTML(props: Record<string, any>, data?: FieldValueData): string {
