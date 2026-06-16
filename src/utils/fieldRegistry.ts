@@ -98,7 +98,7 @@ function imageToHTML(props: Record<string, any>): string {
 function qrcodeToHTML(props: Record<string, any>, data?: FieldValueData): string {
   const content = resolveFieldValue(props.contentKey, data)
   const size = props.size || 40
-  return `<div style="width:${size}px;height:${size}px;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:8px;overflow:hidden;">${escapeHTML(content)}</div>`
+  return `<div style="text-align:center;"><div style="display:inline-flex;width:${size}px;height:${size}px;border:1px solid #000;align-items:center;justify-content:center;font-size:8px;overflow:hidden;">${escapeHTML(content)}</div></div>`
 }
 
 function tableToHTML(props: Record<string, any>): string {
