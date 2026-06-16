@@ -43,6 +43,8 @@ import PrintSettingsPanel from '@/components/print/PrintSettingsPanel.vue'
   background: #f0f0f0;
   overflow-y: auto;
   padding: 24px;
+  display: flex;
+  justify-content: center;
 }
 
 .center-content {

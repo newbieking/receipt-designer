@@ -49,7 +49,14 @@ function onPresetChange(label: string) {
     paperHeight: preset.h,
     orientation: preset.paperType === 'receipt' ? 0 : 1,
   }
-  if (preset.w > 0) updates.paperWidth = preset.w
+  if (preset.w > 0) {
+    updates.paperWidth = preset.w
+  } else if (preset.paperType === 'receipt') {
+    updates.paperWidth = 76
+  } else {
+    updates.paperWidth = 210
+    updates.paperHeight = 297
+  }
   emit('update', updates)
 }
 
@@ -68,7 +75,7 @@ const isCustomStandard = !isReceipt && selectedPresetObj?.w === 0
   <div class="paper-settings">
     <!-- Preset selector -->
     <label class="field required">
-      <span class="label">纸张类型 <span class="req">*</span></span>
+      <span class="label">{{ isReceipt ? '小票规格' : '纸张规格' }} <span class="req">*</span></span>
       <select :value="selectedPreset" @change="onPresetChange(($event.target as HTMLSelectElement).value)">
         <optgroup label="小票（宽度固定，高度不限）">
           <option v-for="p in presets.filter(p => p.paperType === 'receipt')" :key="p.label" :value="p.label">{{ p.label }}</option>
@@ -93,12 +100,12 @@ const isCustomStandard = !isReceipt && selectedPresetObj?.w === 0
     <div v-if="isCustomStandard">
       <div class="row">
         <label class="field half">
-          <span class="label">宽度 (mm)</span>
+          <span class="label">纸张宽度 (mm)</span>
           <input type="number" :value="settings.paperWidth" min="20" max="500"
             @input="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))" />
         </label>
         <label class="field half">
-          <span class="label">高度 (mm)</span>
+          <span class="label">纸张高度 (mm)</span>
           <input type="number" :value="settings.paperHeight" min="20" max="1000"
             @input="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))" />
         </label>
