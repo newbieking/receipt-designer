@@ -34,7 +34,7 @@ export function buildPrintTask(
   }
 
   // ADD_PRINT_HTM
-  const html = generatePrintHTML(layout, receiptWidth)
+  const html = generatePrintHTML(layout, ps.paperWidth)
   const contentWidth = ps.paperWidth - ps.marginLeft - ps.marginRight
 
   if (ps.paperType === 'receipt') {

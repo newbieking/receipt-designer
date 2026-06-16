@@ -2,7 +2,7 @@ import type { LayoutItem, FieldValueData } from '@/types'
 import { groupIntoRows } from './layoutUtils'
 import { toInlineHTML } from './fieldRegistry'
 
-export function generatePrintHTML(layout: LayoutItem[], receiptWidth = 80, data?: FieldValueData): string {
+export function generatePrintHTML(layout: LayoutItem[], paperWidth = 80, data?: FieldValueData): string {
   const visibleLayout = layout.filter((item) => item.visible !== false)
   const rows = groupIntoRows(visibleLayout)
 
@@ -17,5 +17,5 @@ export function generatePrintHTML(layout: LayoutItem[], receiptWidth = 80, data?
     return `<div style="display:flex;">\n${cellsHTML}\n</div>`
   }).join('\n')
 
-  return `<div style="width:${receiptWidth}mm;font-family:SimSun,serif;">\n${rowsHTML}\n</div>`
+  return `<div style="width:${paperWidth}mm;font-family:SimSun,serif;">\n${rowsHTML}\n</div>`
 }
