@@ -32,13 +32,12 @@ const presets: PaperPreset[] = [
 
 function currentPresetLabel(): string {
   const ps = props.settings
-  if (ps.lodopName && ps.lodopName !== 'CreateCustomPage') return '系统纸张规格'
-  const match = presets.find((p) => {
-    if (p.lodopName === ps.lodopName && p.w === ps.paperWidth && p.paperType === ps.paperType) return true
-    if (p.lodopName === ps.lodopName && p.w === 0 && p.paperType === ps.paperType) return true
-    return false
-  })
-  return match?.label ?? ''
+  return presets.find((p) => {
+    if (p.lodopName !== ps.lodopName) return false
+    if (p.paperType !== ps.paperType) return false
+    if (p.w > 0) return p.w === ps.paperWidth
+    return true
+  })?.label ?? ''
 }
 
 function onPresetChange(label: string) {
@@ -48,9 +47,9 @@ function onPresetChange(label: string) {
     paperType: preset.paperType,
     lodopName: preset.lodopName,
     paperHeight: preset.h,
+    orientation: preset.paperType === 'receipt' ? 0 : 1,
   }
   if (preset.w > 0) updates.paperWidth = preset.w
-  if (preset.paperType === 'receipt') updates.orientation = 0
   emit('update', updates)
 }
 
