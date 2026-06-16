@@ -131,6 +131,17 @@ export function useCLODOP() {
     return window.LODOP
   }
 
+  function getPaperNames(printerName: string): string[] {
+    if (!checkAvailability() || !window.LODOP) return []
+    try {
+      const listStr = window.LODOP.GET_PAGESIZES_LIST(printerName, '\n')
+      if (!listStr) return []
+      return listStr.split('\n').filter((s: string) => s.trim())
+    } catch {
+      return []
+    }
+  }
+
   return {
     printers: readonly(printers),
     isAvailable: readonly(isAvailable),
@@ -141,5 +152,6 @@ export function useCLODOP() {
     initCLODOP,
     loadPrinters,
     getLODOP,
+    getPaperNames,
   }
 }
