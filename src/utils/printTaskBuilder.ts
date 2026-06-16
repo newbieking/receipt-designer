@@ -33,29 +33,13 @@ export function buildPrintTask(
     LODOP.SET_PRINT_PAGESIZE(orient, w, h, 'CreateCustomPage')
   }
 
-  // ADD_PRINT_HTM
-  const html = generatePrintHTML(layout, ps.paperWidth)
-  const contentWidth = ps.paperWidth - ps.marginLeft - ps.marginRight
+  // ADD_PRINT_HTM — margins handled by HTML padding, not CLODOP positioning
+  const html = generatePrintHTML(layout, ps)
 
   if (ps.paperType === 'receipt') {
-    // Receipt: height 100% (continuous paper)
-    LODOP.ADD_PRINT_HTM(
-      ps.marginTop + 'mm',
-      ps.marginLeft + 'mm',
-      contentWidth + 'mm',
-      '100%',
-      html,
-    )
+    LODOP.ADD_PRINT_HTM(0, 0, ps.paperWidth + 'mm', '100%', html)
   } else {
-    // Standard: fixed content area
-    const contentHeight = ps.paperHeight - ps.marginTop - ps.marginBottom
-    LODOP.ADD_PRINT_HTM(
-      ps.marginTop + 'mm',
-      ps.marginLeft + 'mm',
-      contentWidth + 'mm',
-      contentHeight + 'mm',
-      html,
-    )
+    LODOP.ADD_PRINT_HTM(0, 0, ps.paperWidth + 'mm', ps.paperHeight + 'mm', html)
   }
 
   if (ps.copies > 1) {

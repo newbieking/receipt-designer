@@ -31,7 +31,10 @@ const previewStyle = computed(() => {
   if (!ps) return {}
   const isLandscape = ps.orientation === 2
   const displayWidth = isLandscape ? ps.paperHeight : ps.paperWidth
-  return { width: `${displayWidth}mm` }
+  return {
+    width: `${displayWidth}mm`,
+    padding: `${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm`,
+  }
 })
 
 const rows = computed(() => groupIntoRows(store.activeLayout))

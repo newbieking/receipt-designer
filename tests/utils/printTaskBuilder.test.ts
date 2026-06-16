@@ -127,9 +127,10 @@ describe('printTaskBuilder', () => {
     }
 
     buildPrintTask(mockLayout, testSettings, 80)
-    expect(receivedArgs[0]).toBe('10mm')   // top margin
-    expect(receivedArgs[1]).toBe('5mm')    // left margin
-    expect(receivedArgs[2]).toBe('70mm')   // width = 80 - 5 - 5
+    // Margins handled by HTML padding, ADD_PRINT_HTM uses full paper size
+    expect(receivedArgs[0]).toBe(0)        // top: 0 (margin in HTML padding)
+    expect(receivedArgs[1]).toBe(0)        // left: 0
+    expect(receivedArgs[2]).toBe('80mm')   // full paper width
     expect(receivedArgs[3]).toBe('100%')   // receipt: continuous height
   })
 })

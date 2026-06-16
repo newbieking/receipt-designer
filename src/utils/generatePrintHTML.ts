@@ -1,8 +1,14 @@
-import type { LayoutItem, FieldValueData } from '@/types'
+import type { LayoutItem, PrintSettings, FieldValueData } from '@/types'
 import { groupIntoRows } from './layoutUtils'
 import { toInlineHTML } from './fieldRegistry'
 
-export function generatePrintHTML(layout: LayoutItem[], paperWidth = 80, data?: FieldValueData): string {
+export function generatePrintHTML(layout: LayoutItem[], printSettings?: PrintSettings, data?: FieldValueData): string {
+  const paperWidth = printSettings?.paperWidth ?? 80
+  const mt = printSettings?.marginTop ?? 0
+  const mb = printSettings?.marginBottom ?? 0
+  const ml = printSettings?.marginLeft ?? 0
+  const mr = printSettings?.marginRight ?? 0
+
   const visibleLayout = layout.filter((item) => item.visible !== false)
   const rows = groupIntoRows(visibleLayout)
 
@@ -17,5 +23,5 @@ export function generatePrintHTML(layout: LayoutItem[], paperWidth = 80, data?: 
     return `<div style="display:flex;">\n${cellsHTML}\n</div>`
   }).join('\n')
 
-  return `<div style="width:${paperWidth}mm;font-family:SimSun,serif;">\n${rowsHTML}\n</div>`
+  return `<div style="width:${paperWidth}mm;padding:${mt}mm ${mr}mm ${mb}mm ${ml}mm;box-sizing:border-box;font-family:SimSun,serif;">\n${rowsHTML}\n</div>`
 }
