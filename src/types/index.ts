@@ -70,7 +70,7 @@ export interface MockItem {
   price?: number
   quantity?: number
   subtotal?: number
-  isExtraInfo?: boolean
+  isExtra?: boolean
 }
 
 export interface ConfigField {

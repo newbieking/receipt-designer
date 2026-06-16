@@ -162,7 +162,6 @@ function dishTableToHTML(props: Record<string, any>): string {
 
   const visibleCols = columns.filter((c: any) => c.visible !== false)
   const rows = defaultMockItems
-  const isExtra = props.isExtraInfo === true
 
   const headerCells = visibleCols
     .map((c: any) => `<th style="text-align:left;border-bottom:1px solid #000;padding:2px 4px;">${escapeHTML(c.label)}</th>`)
@@ -176,7 +175,7 @@ function dishTableToHTML(props: Record<string, any>): string {
           const val = row[c.key]
           const display = typeof val === 'number' ? val.toFixed(2) : String(val ?? '')
           const align = c.key === 'name' ? 'left' : 'right'
-          const indent = (c.key === 'name' && isExtra) ? 'padding-left:16px;' : ''
+          const indent = (c.key === 'name' && row.isExtra) ? 'padding-left:16px;' : ''
           return `<td style="text-align:${align};padding:2px 4px;${indent}">${escapeHTML(display)}</td>`
         })
         .join('')

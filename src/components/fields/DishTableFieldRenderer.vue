@@ -53,7 +53,7 @@ function getVisibleColumns(item: LayoutItem): TableColumn[] {
           <td
             v-for="col in getVisibleColumns(item)"
             :key="col.key"
-            :class="['col-' + col.key, { 'extra-indent': col.key === 'name' && item.props.isExtraInfo }]"
+            :class="['col-' + col.key, { 'extra-indent': col.key === 'name' && row.isExtra }]"
           >
             {{ typeof row[col.key as keyof typeof row] === 'number' ? (row[col.key as keyof typeof row] as number).toFixed(2) : row[col.key as keyof typeof row] }}
           </td>
