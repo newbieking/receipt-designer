@@ -101,7 +101,8 @@ function update(key: string, value: any) {
       <label class="field half">
         <span class="label">小票宽度 (mm)</span>
         <input type="number" :value="settings.paperWidth" min="20" max="200"
-          @input="update('paperWidth', Math.max(20, Math.min(200, Number(($event.target as HTMLInputElement).value))))" />
+          @input="update('paperWidth', Number(($event.target as HTMLInputElement).value))"
+          @change="update('paperWidth', Math.max(20, Math.min(200, Number(($event.target as HTMLInputElement).value))))" />
       </label>
     </div>
     <p v-if="isReceipt" class="hint">高度由打印内容自动决定</p>
@@ -112,12 +113,14 @@ function update(key: string, value: any) {
         <label class="field half">
           <span class="label">纸张宽度 (mm)</span>
           <input type="number" :value="settings.paperWidth" min="20" max="500"
-            @input="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))" />
+            @input="update('paperWidth', Number(($event.target as HTMLInputElement).value))"
+            @change="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))" />
         </label>
         <label class="field half">
           <span class="label">纸张高度 (mm)</span>
           <input type="number" :value="settings.paperHeight" min="20" max="1000"
-            @input="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))" />
+            @input="update('paperHeight', Number(($event.target as HTMLInputElement).value))"
+            @change="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))" />
         </label>
       </div>
     </div>
@@ -134,7 +137,8 @@ function update(key: string, value: any) {
     <label class="field required">
       <span class="label">打印份数 <span class="req">*</span></span>
       <input type="number" :value="settings.copies" min="1" max="99" required
-        @input="update('copies', Math.max(1, Math.min(99, Math.round(Number(($event.target as HTMLInputElement).value)))))" />
+        @input="update('copies', Number(($event.target as HTMLInputElement).value))"
+        @change="update('copies', Math.max(1, Math.min(99, Math.round(Number(($event.target as HTMLInputElement).value)))))" />
     </label>
 
     <div class="section-label">边距设置（mm）</div>
@@ -142,22 +146,26 @@ function update(key: string, value: any) {
       <label class="field quarter">
         <span class="label">上</span>
         <input type="number" :value="settings.marginTop" min="0" max="50"
-          @input="update('marginTop', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+          @input="update('marginTop', Number(($event.target as HTMLInputElement).value))"
+          @change="update('marginTop', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
       </label>
       <label class="field quarter">
         <span class="label">下</span>
         <input type="number" :value="settings.marginBottom" min="0" max="50"
-          @input="update('marginBottom', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+          @input="update('marginBottom', Number(($event.target as HTMLInputElement).value))"
+          @change="update('marginBottom', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
       </label>
       <label class="field quarter">
         <span class="label">左</span>
         <input type="number" :value="settings.marginLeft" min="0" max="50"
-          @input="update('marginLeft', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+          @input="update('marginLeft', Number(($event.target as HTMLInputElement).value))"
+          @change="update('marginLeft', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
       </label>
       <label class="field quarter">
         <span class="label">右</span>
         <input type="number" :value="settings.marginRight" min="0" max="50"
-          @input="update('marginRight', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+          @input="update('marginRight', Number(($event.target as HTMLInputElement).value))"
+          @change="update('marginRight', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
       </label>
     </div>
   </div>
