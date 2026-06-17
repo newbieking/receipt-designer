@@ -16,11 +16,7 @@ const emit = defineEmits<{
 const store = useTemplateStore()
 const showSaveDialog = ref(false)
 
-const printSettings = computed(() => store.activeTemplate?.printSettings ?? {
-  printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 200, lodopName: 'CreateCustomPage', orientation: 1 as const,
-  offsetTop: 0, offsetLeft: 0,
-  copies: 1, remotePreview: false,
-})
+const printSettings = computed(() => store.printSettings)
 
 const savePayload = computed(() => {
   const t = store.activeTemplate
@@ -28,9 +24,19 @@ const savePayload = computed(() => {
   return {
     templateId: t.id,
     name: t.name,
+    templateCode: t.templateCode,
+    module: t.module,
     version: t.version,
-    receiptWidth: t.receiptWidth,
-    printSettings: { ...t.printSettings },
+    paperType: t.paperType,
+    paperWidth: t.paperWidth,
+    paperHeight: t.paperHeight,
+    orientation: t.orientation,
+    offsetTop: t.offsetTop,
+    offsetLeft: t.offsetLeft,
+    printerName: t.printerName,
+    copies: t.copies,
+    remotePreview: t.remotePreview,
+    remark: t.remark,
     layout: t.layout.map((item) => ({
       id: item.id,
       type: item.type,

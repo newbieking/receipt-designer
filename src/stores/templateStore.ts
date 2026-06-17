@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { ReceiptTemplate, LayoutItem, PrintSettings } from '@/types'
-import { defaultPrintSettings } from '@/types'
+import type { PrintTemplate, LayoutItem, PrintSettings } from '@/types'
+import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings } from '@/types'
 import { loadFromStorage, saveToStorage } from '@/composables/useLocalStorage'
 import { getDefaultProps } from '@/utils/fieldRegistry'
 import { getActiveScenario } from '@/scenarios'
@@ -9,7 +9,7 @@ import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
 
 export const useTemplateStore = defineStore('template', () => {
   const storage = loadFromStorage()
-  const templates = ref<ReceiptTemplate[]>(storage.templates)
+  const templates = ref<PrintTemplate[]>(storage.templates)
   const activeTemplateId = ref<string | null>(storage.activeTemplateId)
   const selectedFieldId = ref<string | null>(null)
   const stagedItem = ref<{ item: LayoutItem; index: number; originalRowId: string | undefined; originalWidthRatio: number | undefined } | null>(null)
@@ -28,6 +28,11 @@ export const useTemplateStore = defineStore('template', () => {
 
   const activeLayout = computed(() => activeTemplate.value?.layout ?? [])
 
+  /** 派生 PrintSettings 供组件 props 使用 */
+  const printSettings = computed<PrintSettings>(() =>
+    activeTemplate.value ? extractPrintSettings(activeTemplate.value) : { ...defaultPrintSettings },
+  )
+
   const selectedField = computed((): LayoutItem | null => {
     if (!selectedFieldId.value || !activeTemplate.value) return null
     return activeTemplate.value.layout.find((f) => f.id === selectedFieldId.value) ?? null
@@ -41,31 +46,20 @@ export const useTemplateStore = defineStore('template', () => {
     })
   }
 
-  function createDefaultTemplate(): ReceiptTemplate {
+  function createDefaultTemplate(): PrintTemplate {
     const scenario = getActiveScenario()
     const layout = scenario ? scenario.createDefaultLayout() : []
     return {
-      id: crypto.randomUUID(),
+      ...createDefaultPrintTemplate(),
       name: '默认小票模板',
       layout,
-      receiptWidth: 80,
-      printSettings: { ...defaultPrintSettings },
-      version: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     }
   }
 
-  function createTemplate(name = '新模板'): ReceiptTemplate {
-    const template: ReceiptTemplate = {
-      id: crypto.randomUUID(),
+  function createTemplate(name = '新模板'): PrintTemplate {
+    const template: PrintTemplate = {
+      ...createDefaultPrintTemplate(),
       name,
-      layout: [],
-      receiptWidth: 80,
-      printSettings: { ...defaultPrintSettings },
-      version: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     }
     templates.value.push(template)
     activeTemplateId.value = template.id
@@ -239,13 +233,18 @@ export const useTemplateStore = defineStore('template', () => {
 
   function updatePrintSettings(settings: Partial<PrintSettings>) {
     if (!activeTemplate.value) return
-    activeTemplate.value.printSettings = {
-      ...activeTemplate.value.printSettings,
-      ...settings,
-    }
-    const ps = activeTemplate.value.printSettings
-    console.log('[Store] printSettings:', JSON.stringify({ paperType: ps.paperType, w: ps.paperWidth, h: ps.paperHeight, orient: ps.orientation }))
-    activeTemplate.value.updatedAt = new Date().toISOString()
+    const t = activeTemplate.value
+    if (settings.printerName !== undefined) t.printerName = settings.printerName
+    if (settings.paperType !== undefined) t.paperType = settings.paperType
+    if (settings.paperWidth !== undefined) t.paperWidth = settings.paperWidth
+    if (settings.paperHeight !== undefined) t.paperHeight = settings.paperHeight
+    if (settings.lodopName !== undefined) t.lodopName = settings.lodopName
+    if (settings.orientation !== undefined) t.orientation = settings.orientation
+    if (settings.offsetTop !== undefined) t.offsetTop = settings.offsetTop
+    if (settings.offsetLeft !== undefined) t.offsetLeft = settings.offsetLeft
+    if (settings.copies !== undefined) t.copies = settings.copies
+    if (settings.remotePreview !== undefined) t.remotePreview = settings.remotePreview
+    t.updatedAt = new Date().toISOString()
     syncStorage()
   }
 
@@ -254,6 +253,7 @@ export const useTemplateStore = defineStore('template', () => {
     activeTemplateId,
     activeTemplate,
     activeLayout,
+    printSettings,
     selectedFieldId,
     selectedField,
     createTemplate,

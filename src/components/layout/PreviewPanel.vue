@@ -44,7 +44,7 @@ function getMergeIndicatorLeft(row: any, col: number): string {
 }
 
 // ── Print settings ──────────────────────────────────────
-const printSettings = computed(() => store.activeTemplate?.printSettings)
+const printSettings = computed(() => store.printSettings)
 
 const PRINTABLE_MARGIN = 4 // mm — printer non-printable area (2mm each side)
 

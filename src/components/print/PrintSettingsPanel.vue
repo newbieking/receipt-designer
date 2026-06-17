@@ -8,11 +8,7 @@ import PrintActions from './PrintActions.vue'
 const store = useTemplateStore()
 const expanded = ref(false)
 
-const printSettings = computed(() => store.activeTemplate?.printSettings ?? {
-  printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 200, lodopName: 'CreateCustomPage', orientation: 1 as const,
-  offsetTop: 0, offsetLeft: 0,
-  copies: 1, remotePreview: false,
-})
+const printSettings = computed(() => store.printSettings)
 
 function onUpdate(settings: Record<string, any>) {
   store.updatePrintSettings(settings)

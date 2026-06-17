@@ -2,7 +2,7 @@ import { provide, inject, type Component } from 'vue'
 import type { ScenarioProvider, ScenarioFieldRegistration, BusinessFieldGroup } from '@/types/scenario'
 import type { LayoutItem, FieldValueData } from '@/types'
 
-const SCENARIO_KEY = Symbol('scenario')
+export const SCENARIO_KEY = Symbol('scenario')
 
 // Module-level singleton for use outside Vue component context (utils, print, etc.)
 let activeScenario: ScenarioProvider | null = null

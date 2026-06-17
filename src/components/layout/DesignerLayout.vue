@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, provide } from 'vue'
 import FieldLibrary from './FieldLibrary.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import PropertyPanel from './PropertyPanel.vue'
 import TemplateSelector from '@/components/common/TemplateSelector.vue'
 import BottomDock from '@/components/common/BottomDock.vue'
+import { getActiveScenario, SCENARIO_KEY } from '@/scenarios'
 
 const dockExpanded = ref(false)
+
+// 自动 provide 场景（如宿主未手动调用 provideScenario）
+const scenario = getActiveScenario()
+if (scenario) {
+  provide(SCENARIO_KEY, scenario)
+}
 </script>
 
 <template>
