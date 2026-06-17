@@ -1,9 +1,11 @@
 /**
  * Receipt Designer — 统一入口
  *
- * 提供两种集成方式:
- * 1. 使用 DesignerLayout 组合组件（推荐）
- * 2. 单独使用各面板组件自定义布局
+ * 推荐集成方式: 组件化（非侵入式）
+ *   <DesignerLayout :scenario="diningScenario" ref="ref" />
+ *   ref.value.open(templateId, templateCode)
+ *
+ * 可选: setupDesigner() 用于需要全局注册的场景
  */
 
 // ── 组合组件 ──────────────────────────────────────────
@@ -71,6 +73,7 @@ export {
   getPrinterList,
   getMacAddress,
   buildTaskOptions,
+  setExternalLODOP,
 } from '@/adapters/clodop'
 export type { LodopPrinter, PaperConfig } from '@/adapters/clodop'
 

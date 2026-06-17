@@ -14,6 +14,19 @@
 import type { PrintSettings } from '@/types'
 import { useCLODOP } from '@/composables/useCLODOP'
 
+// ── 外部 LODOP 注入 ──────────────────────────────────
+// 宿主项目可通过 setExternalLODOP() 注入已有的 LODOP 实例
+
+let externalLODOP: any = null
+
+/**
+ * 注入宿主项目的 LODOP 实例
+ * 调用后 getLODOP() 将优先返回此实例
+ */
+export function setExternalLODOP(lodop: any) {
+  externalLODOP = lodop
+}
+
 // ── 纸张规格映射 ──────────────────────────────────────
 
 export enum PageSpecEnum {
@@ -77,11 +90,13 @@ export async function getMacAddress(): Promise<string> {
 // ── LODOP 初始化 ──────────────────────────────────────
 
 export async function initCLODOP(): Promise<boolean> {
+  if (externalLODOP) return true
   const { initCLODOP: init } = useCLODOP()
   return init()
 }
 
 export function getLODOP() {
+  if (externalLODOP) return externalLODOP
   const { getLODOP: get } = useCLODOP()
   return get()
 }

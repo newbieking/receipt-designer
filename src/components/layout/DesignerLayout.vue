@@ -1,19 +1,91 @@
 <script setup lang="ts">
-import { ref, provide } from 'vue'
+import { ref, provide, onMounted, type App } from 'vue'
 import FieldLibrary from './FieldLibrary.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import PropertyPanel from './PropertyPanel.vue'
 import TemplateSelector from '@/components/common/TemplateSelector.vue'
 import BottomDock from '@/components/common/BottomDock.vue'
-import { getActiveScenario, SCENARIO_KEY } from '@/scenarios'
+import { registerScenario, provideScenario, getActiveScenario, SCENARIO_KEY } from '@/scenarios'
+import { registerField } from '@/utils/fieldRegistry'
+import { useTemplateStore } from '@/stores/templateStore'
+import { setExternalLODOP } from '@/adapters/clodop'
+import type { ScenarioProvider } from '@/types/scenario'
+import type { PrintTemplate } from '@/types'
+
+const props = withDefaults(defineProps<{
+  /** 宿主 Pinia 实例（如已安装可不传） */
+  pinia?: App['config']['globalProperties']['$pinia']
+  /** 业务场景提供者 */
+  scenario?: ScenarioProvider
+  /** 宿主 LODOP 对象（如已加载可不传） */
+  lodop?: any
+}>(), {
+  pinia: undefined,
+  scenario: undefined,
+  lodop: undefined,
+})
+
+const emit = defineEmits<{
+  save: [template: PrintTemplate]
+  close: []
+}>()
 
 const dockExpanded = ref(false)
 
-// 自动 provide 场景（如宿主未手动调用 provideScenario）
-const scenario = getActiveScenario()
-if (scenario) {
-  provide(SCENARIO_KEY, scenario)
+// ── 自初始化 ──────────────────────────────────────────
+
+// 1. 注册场景
+const activeScenario = props.scenario || getActiveScenario()
+if (activeScenario) {
+  registerScenario(activeScenario)
+  // 注册字段类型
+  for (const ft of activeScenario.fieldTypes) {
+    registerField({
+      type: ft.type,
+      label: ft.label,
+      defaultProps: ft.defaultProps,
+      configSchema: ft.configSchema,
+      toInlineHTML: ft.toInlineHTML,
+    })
+  }
 }
+
+// 2. 注入 CLODOP
+if (props.lodop) {
+  setExternalLODOP(props.lodop)
+}
+
+// 3. provide scenario（供子组件 inject）
+if (activeScenario) {
+  provide(SCENARIO_KEY, activeScenario)
+}
+
+// ── Store（需在 Pinia 安装后访问） ────────────────────
+const store = useTemplateStore()
+
+// ── 暴露方法 ──────────────────────────────────────────
+
+/**
+ * 打开设计器
+ * @param templateId 已有模板 ID（编辑模式）。不传则创建新模板。
+ * @param templateCode 模板业务代码
+ */
+function open(templateId?: string, templateCode?: string) {
+  if (templateId) {
+    store.switchTemplate(templateId)
+  } else {
+    store.createTemplate()
+  }
+  if (templateCode && store.activeTemplate) {
+    store.activeTemplate.templateCode = templateCode
+  }
+}
+
+function getTemplate(): PrintTemplate | null {
+  return store.activeTemplate
+}
+
+defineExpose({ open, getTemplate })
 </script>
 
 <template>
