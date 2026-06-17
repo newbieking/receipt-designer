@@ -161,9 +161,127 @@ function prioritizes injected data over mock data when both are present.
 4. **Props are editable** — after placing a business field, users can still adjust individual properties
 5. **Backward compatibility** — existing templates with old field types continue to work
 
+## ScenarioProvider Implementation Pattern (Vue 3)
+
+When the layered architecture needs to be formalized into a pluggable scenario system,
+use the **ScenarioProvider** pattern with dual injection (provide/inject + module singleton).
+
+### Interface Definition (`src/types/scenario.ts`)
+
+```ts
+import type { Component } from 'vue'
+
+export interface ScenarioProvider {
+  name: string
+  fieldTypes: ScenarioFieldRegistration[]     // extended field types (e.g., dishTable)
+  businessFieldGroups: BusinessFieldGroup[]   // field library data
+  mockDataSources: Record<string, string>     // design-time preview data
+  defaultMockItems: any[]                     // table preview rows
+  rendererMap: Record<string, Component>      // type → FieldRenderer
+  editorMap: Record<string, Component>        // type → PropertyEditor
+  createDefaultLayout: () => LayoutItem[]     // new template default layout
+}
+```
+
+### Dual Injection: Vue provide/inject + Module Singleton
+
+Utility functions (`resolveFieldValue`, `toInlineHTML`) run outside Vue component context,
+so provide/inject alone is insufficient. Use a **module-level singleton** as the primary
+access path, with provide/inject for component-tree reactivity:
+
+```ts
+// src/scenarios/index.ts
+let activeScenario: ScenarioProvider | null = null
+
+export function registerScenario(s: ScenarioProvider) { activeScenario = s }
+
+// Vue component use
+export function provideScenario(s: ScenarioProvider) {
+  activeScenario = s
+  provide(SCENARIO_KEY, s)
+}
+export function useScenario(): ScenarioProvider { return inject(SCENARIO_KEY)! }
+
+// Utility function use (no component context)
+export function resolveFieldValue(key: string, data?: FieldValueData): string {
+  if (data?.[key] !== undefined) return String(data[key])
+  if (activeScenario?.mockDataSources[key]) return activeScenario.mockDataSources[key]
+  return key || '***'
+}
+```
+
+### Directory Structure
+
+```
+src/
+  types/scenario.ts              # ScenarioProvider interface
+  scenarios/
+    index.ts                     # registerScenario, provideScenario, useScenario, resolveFieldValue
+    dining/                      # first scenario implementation
+      index.ts                   # assembles ScenarioProvider object
+      field-types.ts             # dishTable registration + toInlineHTML
+      business-fields.ts         # business field definitions
+      mock-data.ts               # mock data sources + MockItem type
+      default-template.ts        # default template layout
+      components/
+        DishTableFieldRenderer.vue
+        DishTablePropertyEditor.vue
+```
+
+### Startup Registration (`main.ts`)
+
+```ts
+import { registerScenario } from './scenarios'
+import { diningScenario } from './scenarios/dining'
+import { registerField } from './utils/fieldRegistry'
+
+// 1. Register scenario singleton (for resolveFieldValue)
+registerScenario(diningScenario)
+
+// 2. Register scenario field types with global registry
+for (const ft of diningScenario.fieldTypes) {
+  registerField({ type: ft.type, label: ft.label,
+    defaultProps: ft.defaultProps, configSchema: ft.configSchema,
+    toInlineHTML: ft.toInlineHTML })
+}
+```
+
+### Framework Component Integration
+
+Components merge base maps with scenario maps via spread:
+
+```ts
+// PreviewPanel.vue
+import { getScenarioRendererMap } from '@/scenarios'
+const rendererMap = {
+  text: TextFieldRenderer, kv: KvFieldRenderer, /* ...base types... */
+  ...getScenarioRendererMap(),  // scenario types injected here
+}
+```
+
+Same pattern for `PropertyPanel.vue` (editorMap) and `FieldLibrary.vue` (fieldGroups).
+
+### Template Store Integration
+
+Extract default template creation to scenario:
+
+```ts
+function createDefaultTemplate(): ReceiptTemplate {
+  const scenario = getActiveScenario()
+  const layout = scenario ? scenario.createDefaultLayout() : []
+  return { id: crypto.randomUUID(), name: '默认小票模板', layout, ... }
+}
+```
+
 ## Anti-Patterns to Avoid
 
 - Don't make business fields a separate entity type — they ARE base type instances with pre-configured props
 - Don't scatter mock data across individual components — centralize it
 - Don't hardcode mock values in `toInlineHTML` — always resolve through the data pipeline
 - Don't expose raw base types to end users in the field library
+- ❌ Using only provide/inject for scenario data — utility functions outside component context
+  cannot access inject(); always maintain a module-level singleton alongside provide/inject
+- ❌ Hardcoding scenario field types in FieldType union — use `string` type and runtime registration
+  so new scenarios don't require modifying core type definitions
+- ❌ Importing scenario-specific components (e.g., DishTableFieldRenderer) in framework components
+  (PreviewPanel, PropertyPanel) — always merge via `...getScenarioRendererMap()` spread

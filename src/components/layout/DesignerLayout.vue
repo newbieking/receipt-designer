@@ -62,7 +62,6 @@ const dockExpanded = ref(false)
   margin: 0 auto;
   align-items: center;
   width: 100%;
-  max-width: 700px;
 }
 
 .panel-right {

@@ -5,12 +5,14 @@ import { defaultPrintSettings } from '@/types'
 import { loadFromStorage, saveToStorage } from '@/composables/useLocalStorage'
 import { getDefaultProps } from '@/utils/fieldRegistry'
 import { getActiveScenario } from '@/scenarios'
+import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
 
 export const useTemplateStore = defineStore('template', () => {
   const storage = loadFromStorage()
   const templates = ref<ReceiptTemplate[]>(storage.templates)
   const activeTemplateId = ref<string | null>(storage.activeTemplateId)
   const selectedFieldId = ref<string | null>(null)
+  const stagedItem = ref<{ item: LayoutItem; index: number; originalRowId: string | undefined; originalWidthRatio: number | undefined } | null>(null)
 
   // Auto-create default template on first load
   if (templates.value.length === 0) {
@@ -156,47 +158,73 @@ export const useTemplateStore = defineStore('template', () => {
     syncStorage()
   }
 
-  function moveField(fromIndex: number, toIndex: number, rowId?: string) {
+  function removeToStaging(itemId: string) {
     if (!activeTemplate.value) return
     const layout = activeTemplate.value.layout
-    if (fromIndex < 0 || fromIndex >= layout.length) return
-    if (toIndex < 0 || toIndex >= layout.length) return
-    if (fromIndex === toIndex) return
-    const [item] = layout.splice(fromIndex, 1)
-    if (rowId) {
-      item.rowId = rowId
-      if (!item.widthRatio) item.widthRatio = 1
-    } else {
-      item.rowId = undefined
-      item.widthRatio = undefined
+    const idx = layout.findIndex((i) => i.id === itemId)
+    if (idx === -1) return
+    const [item] = layout.splice(idx, 1)
+    stagedItem.value = {
+      item,
+      index: idx,
+      originalRowId: item.rowId,
+      originalWidthRatio: item.widthRatio,
     }
-    layout.splice(toIndex, 0, item)
-    activeTemplate.value.updatedAt = new Date().toISOString()
-    syncStorage()
-  }
-
-  function joinRow(fromIndex: number, toIndex: number, rowId: string) {
-    if (!activeTemplate.value) return
-    const layout = activeTemplate.value.layout
-    if (fromIndex < 0 || fromIndex >= layout.length) return
-    const [item] = layout.splice(fromIndex, 1)
-    const insertAt = Math.min(toIndex, layout.length)
-    item.rowId = rowId
-    if (!item.widthRatio) item.widthRatio = 1
-    layout.splice(insertAt, 0, item)
-    activeTemplate.value.updatedAt = new Date().toISOString()
-    syncStorage()
-  }
-
-  function moveFieldOut(fromIndex: number, toIndex: number) {
-    if (!activeTemplate.value) return
-    const layout = activeTemplate.value.layout
-    if (fromIndex < 0 || fromIndex >= layout.length) return
-    const [item] = layout.splice(fromIndex, 1)
-    const insertAt = Math.min(toIndex, layout.length)
+    // Clear row association to prevent accidental merging with old row
     item.rowId = undefined
     item.widthRatio = undefined
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
+  function restoreStaged() {
+    if (!activeTemplate.value || !stagedItem.value) return
+    const layout = activeTemplate.value.layout
+    const { item, index, originalRowId, originalWidthRatio } = stagedItem.value
+    // Restore original row association
+    item.rowId = originalRowId
+    item.widthRatio = originalWidthRatio
+    const insertAt = Math.min(index, layout.length)
     layout.splice(insertAt, 0, item)
+    stagedItem.value = null
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
+  function applyStaged(targetRow: number, targetCol: number, joinRowFlag: boolean) {
+    if (!activeTemplate.value || !stagedItem.value) return
+    const item = stagedItem.value.item
+    stagedItem.value = null
+    insertAtPosition(item, targetRow, targetCol, joinRowFlag)
+  }
+
+  function insertAtPosition(
+    item: LayoutItem,
+    targetRow: number,
+    targetCol: number,
+    joinRowFlag: boolean,
+  ) {
+    if (!activeTemplate.value) return
+    const layout = activeTemplate.value.layout
+    const rows = groupIntoRows(layout)
+    const row = rows[targetRow]
+
+    if (joinRowFlag && row) {
+      const rowId = row.rowId || crypto.randomUUID()
+      if (!row.rowId) {
+        for (const ri of row.items) {
+          ri.rowId = rowId
+          if (!ri.widthRatio) ri.widthRatio = 1
+        }
+      }
+      item.rowId = rowId
+      if (!item.widthRatio) item.widthRatio = 1
+    }
+
+    const flatIdx = row
+      ? getFlatIndex(layout, targetRow, Math.min(targetCol, row.items.length))
+      : layout.length
+    layout.splice(flatIdx, 0, item)
     activeTemplate.value.updatedAt = new Date().toISOString()
     syncStorage()
   }
@@ -236,9 +264,10 @@ export const useTemplateStore = defineStore('template', () => {
     addBusinessField,
     removeField,
     updateFieldProps,
-    moveField,
-    joinRow,
-    moveFieldOut,
+    removeToStaging,
+    restoreStaged,
+    applyStaged,
+    insertAtPosition,
     selectField,
     clearSelection,
     updatePrintSettings,

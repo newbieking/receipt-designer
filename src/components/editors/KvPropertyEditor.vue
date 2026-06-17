@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { LayoutItem } from '@/types'
+import RadioGroup from '@/components/common/RadioGroup.vue'
+import SwitchToggle from '@/components/common/SwitchToggle.vue'
 
 defineProps<{
   item: LayoutItem
@@ -13,6 +15,24 @@ const emit = defineEmits<{
 function update(key: string, value: any) {
   emit('update', { [key]: value })
 }
+
+const fontSizeOptions = [
+  { value: 12, label: '正常' },
+  { value: 16, label: '中号' },
+  { value: 20, label: '大' },
+  { value: 24, label: '加大' },
+]
+
+const colorOptions = [
+  { value: '#000000', label: '黑色' },
+  { value: '#ff0000', label: '红色' },
+]
+
+const alignOptions = [
+  { value: 'left', label: '左' },
+  { value: 'center', label: '中' },
+  { value: 'right', label: '右' },
+]
 </script>
 
 <template>
@@ -21,38 +41,11 @@ function update(key: string, value: any) {
       <span class="label">标签</span>
       <input type="text" :value="item.props.label" @input="update('label', ($event.target as HTMLInputElement).value)" />
     </label>
-    <label class="field">
-      <span class="label">字号</span>
-      <select :value="item.props.fontSize" @change="update('fontSize', Number(($event.target as HTMLSelectElement).value))">
-        <option :value="12">正常 (12px)</option>
-        <option :value="16">中号 (16px)</option>
-        <option :value="20">大 (20px)</option>
-        <option :value="24">加大 (24px)</option>
-      </select>
-    </label>
-    <label class="field">
-      <span class="label">颜色</span>
-      <select :value="item.props.color" @change="update('color', ($event.target as HTMLSelectElement).value)">
-        <option value="#000000">黑色</option>
-        <option value="#ff0000">红色</option>
-      </select>
-    </label>
-    <label class="field">
-      <span class="label">对齐方式</span>
-      <select :value="item.props.align" @change="update('align', ($event.target as HTMLSelectElement).value)">
-        <option value="left">左对齐</option>
-        <option value="center">居中</option>
-        <option value="right">右对齐</option>
-      </select>
-    </label>
-    <label class="field">
-      <span class="label">加粗</span>
-      <input type="checkbox" :checked="item.props.bold" @change="update('bold', ($event.target as HTMLInputElement).checked)" />
-    </label>
-    <label class="field">
-      <span class="label">反转底色</span>
-      <input type="checkbox" :checked="item.props.inverseColor" @change="update('inverseColor', ($event.target as HTMLInputElement).checked)" />
-    </label>
+    <RadioGroup label="字号" :model-value="item.props.fontSize" :options="fontSizeOptions" @update:model-value="update('fontSize', $event)" />
+    <RadioGroup label="颜色" :model-value="item.props.color" :options="colorOptions" @update:model-value="update('color', $event)" />
+    <RadioGroup label="对齐方式" :model-value="item.props.align" :options="alignOptions" @update:model-value="update('align', $event)" />
+    <SwitchToggle label="加粗" :model-value="item.props.bold" @update:model-value="update('bold', $event)" />
+    <SwitchToggle label="反转底色" :model-value="item.props.inverseColor" @update:model-value="update('inverseColor', $event)" />
     <label class="field">
       <span class="label">上边距 (px)</span>
       <input type="number" :value="item.props.marginTop" min="0" max="100" @input="update('marginTop', Number(($event.target as HTMLInputElement).value))" />
@@ -69,8 +62,7 @@ function update(key: string, value: any) {
 .editor { display: flex; flex-direction: column; gap: 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .label { font-size: 12px; color: #666; font-weight: 500; }
-input, select, textarea { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
-input[type='checkbox'] { width: 18px; height: 18px; align-self: flex-start; }
+input { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
 .btn-delete { padding: 8px; background: #ffebee; color: #e53935; border: 1px solid #ffcdd2; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 4px; }
 .btn-delete:hover { background: #ffcdd2; }
 </style>

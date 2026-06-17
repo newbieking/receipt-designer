@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { ref, watch, nextTick, computed } from 'vue'
+import { NQrCode } from 'naive-ui'
 import type { LayoutItem } from '@/types'
 import { resolveFieldValue } from '@/utils/fieldRegistry'
 
-defineProps<{
+const props = defineProps<{
   item: LayoutItem
   selected: boolean
 }>()
@@ -10,6 +12,30 @@ defineProps<{
 defineEmits<{
   select: []
 }>()
+
+const dataUrl = ref('')
+const generatorRef = ref<HTMLElement | null>(null)
+
+const content = computed(() => resolveFieldValue(props.item.props.contentKey))
+const size = computed(() => props.item.props.size || 40)
+
+async function generate() {
+  await nextTick()
+  await nextTick()
+  const el = generatorRef.value
+  if (!el) return
+  const canvas = el.querySelector('canvas')
+  if (canvas) {
+    dataUrl.value = canvas.toDataURL('image/png')
+    props.item.props._qrDataUrl = dataUrl.value
+  }
+}
+
+watch(
+  () => [props.item.props.contentKey, props.item.props.size],
+  () => { setTimeout(generate, 200) },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -18,18 +44,13 @@ defineEmits<{
     :class="{ selected }"
     @click="$emit('select')"
   >
-    <div
-      class="qr-placeholder"
-      :style="{ width: item.props.size + 'px', height: item.props.size + 'px' }"
-    >
-      <div class="qr-pattern">
-        <div class="qr-corner tl"></div>
-        <div class="qr-corner tr"></div>
-        <div class="qr-corner bl"></div>
-        <div class="qr-dots"></div>
-      </div>
-      <span class="qr-label">{{ resolveFieldValue(item.props.contentKey) }}</span>
+    <!-- Hidden NQrCode for canvas generation -->
+    <div ref="generatorRef" class="qr-generator">
+      <NQrCode :value="content" :size="size" />
     </div>
+    <!-- Visible image -->
+    <img v-if="dataUrl" :src="dataUrl" class="qr-img" :style="{ width: size + 'px', height: size + 'px' }" />
+    <div v-else class="qr-placeholder" :style="{ width: size + 'px', height: size + 'px' }">二维码</div>
   </div>
 </template>
 
@@ -45,49 +66,27 @@ defineEmits<{
   outline-offset: 2px;
 }
 
-.qr-placeholder {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  border: 1px solid #ccc;
-  background: #f9f9f9;
-  padding: 4px;
+.qr-generator {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.qr-img {
+  display: block;
   margin: 0 auto;
 }
 
-.qr-pattern {
-  position: relative;
-  width: 80%;
-  height: 80%;
+.qr-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.qr-corner {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border: 2px solid #000;
-}
-
-.qr-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; }
-.qr-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; }
-.qr-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; }
-
-.qr-dots {
-  width: 60%;
-  height: 60%;
-  background: repeating-conic-gradient(#000 0% 25%, transparent 0% 50%) 0 0 / 4px 4px;
-}
-
-.qr-label {
-  font-size: 8px;
-  color: #666;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin: 0 auto;
+  border: 1px solid #ccc;
+  background: #f9f9f9;
+  font-size: 10px;
+  color: #999;
 }
 </style>

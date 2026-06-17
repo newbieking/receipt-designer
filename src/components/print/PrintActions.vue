@@ -6,7 +6,6 @@ import { previewPrint, directPrint } from '@/utils/printTaskBuilder'
 const props = defineProps<{
   layout: LayoutItem[]
   printSettings: PrintSettings
-  receiptWidth: number
 }>()
 
 const emit = defineEmits<{
@@ -18,13 +17,13 @@ const { isAvailable, isLoadingScript, loadError, initCLODOP } = useCLODOP()
 async function handlePreview() {
   if (!isAvailable.value) await initCLODOP()
   if (!isAvailable.value) return
-  previewPrint(props.layout, props.printSettings, props.receiptWidth)
+  previewPrint(props.layout, props.printSettings)
 }
 
 async function handlePrint() {
   if (!isAvailable.value) await initCLODOP()
   if (!isAvailable.value) return
-  directPrint(props.layout, props.printSettings, props.receiptWidth)
+  directPrint(props.layout, props.printSettings)
 }
 </script>
 

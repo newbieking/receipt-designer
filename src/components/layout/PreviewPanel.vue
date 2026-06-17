@@ -6,7 +6,6 @@ import { buildDropContext, resolveDropAction } from '@/utils/dropRules'
 import { executeDropAction } from '@/utils/dropActions'
 import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
 import { getScenarioRendererMap } from '@/scenarios'
-import DragOverlay from '@/components/common/DragOverlay.vue'
 import TextFieldRenderer from '@/components/fields/TextFieldRenderer.vue'
 import KvFieldRenderer from '@/components/fields/KvFieldRenderer.vue'
 import MaskedKvFieldRenderer from '@/components/fields/MaskedKvFieldRenderer.vue'
@@ -19,23 +18,58 @@ import KvListFieldRenderer from '@/components/fields/KvListFieldRenderer.vue'
 const store = useTemplateStore()
 const {
   isDragging,
+  insertRow: dragInsertRow,
+  insertCol: dragInsertCol,
+  guideLineVertical: dragIsVertical,
   handleDragOver,
   endDrag,
   cancelDrag,
   startReorderDrag,
 } = useDragAndDrop()
 
+const showRowPlaceholder = computed(() =>
+  isDragging.value && !dragIsVertical.value && dragInsertRow.value !== null,
+)
+
+const placeholderRowIndex = computed(() => dragInsertRow.value ?? 0)
+
+const showMergeIndicator = computed(() =>
+  isDragging.value && dragIsVertical.value && dragInsertRow.value !== null && dragInsertCol.value !== null,
+)
+
+function getMergeIndicatorLeft(row: any, col: number): string {
+  const total = row.items.length || 1
+  const pct = (Math.min(col, total) / total) * 100
+  return pct + '%'
+}
+
 // ── Print settings ──────────────────────────────────────
 const printSettings = computed(() => store.activeTemplate?.printSettings)
 
-const previewStyle = computed(() => {
+const PRINTABLE_MARGIN = 4 // mm — printer non-printable area (2mm each side)
+
+const paperStyle = computed(() => {
   const ps = printSettings.value
   if (!ps) return {}
   const isLandscape = ps.orientation === 2
   const displayWidth = isLandscape ? ps.paperHeight : ps.paperWidth
   return {
     width: `${displayWidth}mm`,
-    padding: `${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm`,
+    padding: '2mm',
+    marginBottom: '0',
+  }
+})
+
+const contentStyle = computed(() => {
+  const ps = printSettings.value
+  if (!ps) return {}
+  const isLandscape = ps.orientation === 2
+  const paperW = isLandscape ? ps.paperHeight : ps.paperWidth
+  const contentW = paperW - PRINTABLE_MARGIN
+  return {
+    width: `${contentW}mm`,
+    marginTop: `${ps.offsetTop}mm`,
+    marginLeft: `${ps.offsetLeft}mm`,
   }
 })
 
@@ -144,25 +178,29 @@ function onDragOver(event: DragEvent) {
 function onDrop(event: DragEvent) {
   event.preventDefault()
   dragCounter = 0
+  dropHandled = true
   const result = endDrag()
-  if (result.insertRow === null) return
 
-  const ctx = buildDropContext(
-    store.activeLayout,
-    result,
-    event.dataTransfer?.getData('application/business-props'),
-  )
-  const action = resolveDropAction(ctx)
-  if (!action) return
+  if (result.isFromLibrary) {
+    if (result.insertRow === null || !result.fieldType) return
+    const ctx = buildDropContext(
+      store.activeLayout,
+      result,
+      event.dataTransfer?.getData('application/business-props'),
+    )
+    const action = resolveDropAction(ctx)
+    if (!action || action.kind !== 'insertAt') return
+    executeDropAction(action, { insertAtPosition: store.insertAtPosition })
+    return
+  }
 
-  executeDropAction(action, {
-    addField: store.addField,
-    addBusinessField: store.addBusinessField,
-    moveField: store.moveField,
-    moveFieldOut: store.moveFieldOut,
-    joinRow: store.joinRow,
-    updateFieldProps: store.updateFieldProps,
-  })
+  // Reorder: source is already staged (removed from layout)
+  if (result.insertRow === null) {
+    store.restoreStaged()
+    return
+  }
+  const joinRow = !!result.isVertical
+  store.applyStaged(result.insertRow, result.insertCol ?? 0, joinRow)
 }
 
 function onDragLeave(event: DragEvent) {
@@ -174,12 +212,23 @@ function onDragLeave(event: DragEvent) {
   }
 }
 
-function onFieldDragStart(flatIndex: number, event: DragEvent) {
-  startReorderDrag(flatIndex, event)
+let dropHandled = false
+
+function onFieldDragStart(itemId: string, flatIndex: number, event: DragEvent) {
+  startReorderDrag(itemId, flatIndex, event)
+  dropHandled = false
+  // Delay removal so browser captures the drag ghost before DOM updates
+  requestAnimationFrame(() => {
+    store.removeToStaging(itemId)
+  })
 }
 
 function onFieldDragEnd() {
   dragCounter = 0
+  if (!dropHandled) {
+    store.restoreStaged()
+  }
+  dropHandled = false
   cancelDrag()
 }
 
@@ -214,22 +263,31 @@ const rendererMap = {
         ref="previewRef"
         class="receipt-preview"
         :class="{ 'drag-active': isDragging }"
-        :style="previewStyle"
+        :style="paperStyle"
         @dragenter="onDragEnter"
         @dragover="onDragOver"
         @drop="onDrop"
         @dragleave="onDragLeave"
-        @click.self="clearSelection"
       >
-        <DragOverlay :zoom="zoom" />
+        <div class="receipt-content" :style="contentStyle" @click.self="clearSelection">
         <template v-if="rows.length > 0">
-          <div
-            v-for="(row, rowIdx) in rows"
-            :key="row.rowId ?? row.items[0]?.id ?? rowIdx"
-            :data-row-index="rowIdx"
-            class="layout-row"
-            :style="row.items.length > 1 ? { display: 'flex' } : {}"
-          >
+          <template v-for="(row, rowIdx) in rows" :key="row.rowId ?? row.items[0]?.id ?? rowIdx">
+            <!-- Row placeholder -->
+            <div
+              v-if="showRowPlaceholder && placeholderRowIndex === rowIdx"
+              class="snap-placeholder"
+            />
+            <div
+              :data-row-index="rowIdx"
+              class="layout-row"
+              :style="row.items.length > 1 ? { display: 'flex', position: 'relative' as const } : { position: 'relative' as const }"
+            >
+            <!-- Merge indicator line -->
+            <div
+              v-if="showMergeIndicator && dragInsertRow === rowIdx"
+              class="merge-indicator"
+              :style="{ left: getMergeIndicatorLeft(row, dragInsertCol ?? 0) }"
+            />
             <div
               v-for="(item, colIdx) in row.items"
               :key="item.id"
@@ -237,7 +295,7 @@ const rendererMap = {
               :style="row.items.length > 1 ? { flex: item.widthRatio || 1 } : {}"
               class="field-wrapper"
               draggable="true"
-              @dragstart="onFieldDragStart(getFlatIdx(rowIdx, colIdx), $event)"
+              @dragstart="onFieldDragStart(item.id, getFlatIdx(rowIdx, colIdx), $event)"
               @dragend="onFieldDragEnd"
             >
               <component
@@ -247,9 +305,16 @@ const rendererMap = {
                 @select="selectField(item.id)"
               />
             </div>
-          </div>
+            </div>
+          </template>
+          <!-- Snap placeholder: after last row -->
+          <div
+            v-if="showRowPlaceholder && placeholderRowIndex >= rows.length"
+            class="snap-placeholder"
+          />
         </template>
         <p v-else class="placeholder">将左侧字段拖拽到此处</p>
+        </div>
       </div>
     </div>
 
@@ -284,13 +349,17 @@ const rendererMap = {
 
 .receipt-preview {
   position: relative;
-  background: #fff;
-  min-height: 400px;
+  background: #f0f0f0;
   border: 1px solid #ddd;
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   max-width: 100%;
   cursor: default;
+}
+
+.receipt-content {
+  background: #fff;
+  min-height: 200px;
 }
 
 .receipt-preview.drag-active {
@@ -300,6 +369,33 @@ const rendererMap = {
 
 .layout-row {
   width: 100%;
+}
+
+.snap-placeholder {
+  height: 24px;
+  margin: 4px 0;
+  background: rgba(33, 150, 243, 0.12);
+  border: 2px dashed rgba(33, 150, 243, 0.4);
+  border-radius: 6px;
+  animation: placeholder-in 0.15s ease;
+}
+
+.merge-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #2196f3;
+  box-shadow: 0 0 4px rgba(33, 150, 243, 0.4);
+  border-radius: 1px;
+  z-index: 5;
+  pointer-events: none;
+  animation: indicator-in 0.15s ease;
+}
+
+@keyframes indicator-in {
+  from { opacity: 0; transform: scaleY(0.5); }
+  to { opacity: 1; transform: scaleY(1); }
 }
 
 .field-wrapper {
@@ -347,5 +443,16 @@ const rendererMap = {
 .zoom-label {
   min-width: 36px;
   text-align: center;
+}
+
+@keyframes placeholder-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 </style>

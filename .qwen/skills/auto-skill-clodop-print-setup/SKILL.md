@@ -156,9 +156,14 @@ interface PrintSettings {
   paperWidth: number     // mm, 0 when using system paper name
   paperHeight: number    // mm, 0 for receipt (auto height)
   orientation: 1 | 2     // 1=portrait, 2=landscape (standard only; receipt always uses orient=3)
-  // ... margins, copies, etc.
+  offsetTop: number      // mm, CLODOP Top parameter (content offset from printable area top)
+  offsetLeft: number     // mm, CLODOP Left parameter (content offset from printable area left)
+  copies: number
+  remotePreview: boolean
 }
 ```
+
+**Note**: No marginBottom/marginRight — only top/left offsets are controllable via CLODOP. Content width is derived from paperWidth - PRINTABLE_MARGIN (4mm).
 
 ## Paper Settings Architecture (Two Layers)
 
@@ -294,21 +299,45 @@ Using `Math.max(min, ...)` on `@input` (every keystroke) prevents typing values 
 @change="update('width', Math.max(20, Math.min(200, Number(value))))"
 ```
 
-### Pitfall 9: Margin handling — use HTML padding, not CLODOP positioning
+### Pitfall 9: Margin/offset handling — printable area vs physical paper
 
-Don't shrink `ADD_PRINT_HTM` width by margins. Instead, use full paper width and handle margins as HTML padding:
+CLODOP's `ADD_PRINT_HTM(Top, Left, Width, Height, html)` coordinates are relative to the **printable area origin**, NOT the physical paper edge. The printer driver has its own non-printable area (~2mm each side).
 
-```javascript
-// WRONG: margins shrink content area → truncation
-const contentWidth = paperWidth - marginLeft - marginRight
-LODOP.ADD_PRINT_HTM(marginTop + 'mm', marginLeft + 'mm', contentWidth + 'mm', '100%', html)
-
-// CORRECT: full paper size, margins in HTML padding
-const html = `<div style="width:${paperWidth}mm;padding:${mt}mm ${mr}mm ${mb}mm ${ml}mm;box-sizing:border-box;">...</div>`
-LODOP.ADD_PRINT_HTM(0, 0, paperWidth + 'mm', '100%', html)
+```
+Physical paper: [0 ─────────────────────── paperWidth]
+Printable area:   [offsetL ──────────── paperWidth - offsetR]
+CLODOP (0,0):     ↑ starts here
 ```
 
-This ensures content adapts to margins (like CSS padding) instead of being truncated.
+**Do NOT use HTML padding for margins** — it stacks with the printer driver offset, causing content to shift right.
+
+**Use only Top/Left offset parameters** (offsetTop, offsetLeft). The caller adjusts these for their specific printer. Right/bottom are not controllable from CLODOP coordinates.
+
+```javascript
+// CORRECT: offset via CLODOP Top/Left, no HTML padding
+LODOP.ADD_PRINT_HTM(offsetTop + 'mm', offsetLeft + 'mm', contentW + 'mm', '100%', html)
+```
+
+**Content width = printable area width** (paperWidth minus non-printable margins):
+
+```javascript
+const PRINTABLE_MARGIN = 4  // mm — printer non-printable area (2mm each side)
+const contentW = paperWidth - PRINTABLE_MARGIN
+const html = generatePrintHTML(layout, contentW)  // no padding
+```
+
+**Preview panel dual-layer approach:**
+- Outer `.receipt-preview`: width = paperWidth, padding = 2mm (simulates non-printable area, gray background)
+- Inner `.receipt-content`: width = paperWidth - 4mm (white, actual design area)
+- Content offset: CSS margin-top/margin-left from offsetTop/offsetLeft settings
+
+```javascript
+// PreviewPanel
+const paperStyle = { width: `${paperWidth}mm`, padding: '2mm', marginBottom: '0' }
+const contentStyle = { width: `${paperWidth - 4}mm`, marginTop: `${offsetTop}mm`, marginLeft: `${offsetLeft}mm` }
+```
+
+**Field-level margins (marginTop/marginBottom) are separate** — they control spacing between fields within the content area, NOT paper positioning.
 
 ### Pitfall 10: receiptWidth vs paperWidth data flow
 

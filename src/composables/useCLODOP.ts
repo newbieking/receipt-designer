@@ -16,8 +16,10 @@ const loadError = ref<string | null>(null)
 
 // CLODOP script URLs (local service first, then cloud fallback)
 const CLODOP_URLS = [
-  'http://localhost:8000/CLodopfuncs.js',
-  'http://localhost:18000/CLodopfuncs.js',
+  'http://192.168.1.233:8000/CLodopfuncs.js',
+  'http://192.168.1.233:18000/CLodopfuncs.js',
+  // 'http://localhost:8000/CLodopfuncs.js',
+  // 'http://localhost:18000/CLodopfuncs.js',
   'https://www.lodop.net/CLodopfuncs.js',
 ]
 

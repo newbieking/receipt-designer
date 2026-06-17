@@ -141,31 +141,17 @@ function update(key: string, value: any) {
         @change="update('copies', Math.max(1, Math.min(99, Math.round(Number(($event.target as HTMLInputElement).value)))))" />
     </label>
 
-    <div class="section-label">边距设置（mm）</div>
+    <div class="section-label">偏移设置（mm）</div>
     <div class="row">
       <label class="field quarter">
-        <span class="label">上</span>
-        <input type="number" :value="settings.marginTop" min="0" max="50"
-          @input="update('marginTop', Number(($event.target as HTMLInputElement).value))"
-          @change="update('marginTop', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+        <span class="label">上偏移</span>
+        <input type="text" inputmode="numeric" :value="settings.offsetTop"
+          @change="update('offsetTop', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))" />
       </label>
       <label class="field quarter">
-        <span class="label">下</span>
-        <input type="number" :value="settings.marginBottom" min="0" max="50"
-          @input="update('marginBottom', Number(($event.target as HTMLInputElement).value))"
-          @change="update('marginBottom', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
-      </label>
-      <label class="field quarter">
-        <span class="label">左</span>
-        <input type="number" :value="settings.marginLeft" min="0" max="50"
-          @input="update('marginLeft', Number(($event.target as HTMLInputElement).value))"
-          @change="update('marginLeft', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
-      </label>
-      <label class="field quarter">
-        <span class="label">右</span>
-        <input type="number" :value="settings.marginRight" min="0" max="50"
-          @input="update('marginRight', Number(($event.target as HTMLInputElement).value))"
-          @change="update('marginRight', Math.max(0, Math.min(50, Number(($event.target as HTMLInputElement).value))))" />
+        <span class="label">左偏移</span>
+        <input type="text" inputmode="numeric" :value="settings.offsetLeft"
+          @change="update('offsetLeft', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))" />
       </label>
     </div>
   </div>

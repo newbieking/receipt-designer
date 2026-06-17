@@ -10,7 +10,7 @@ const expanded = ref(false)
 
 const printSettings = computed(() => store.activeTemplate?.printSettings ?? {
   printerName: '', paperType: 'receipt' as const, paperWidth: 80, paperHeight: 200, lodopName: 'CreateCustomPage', orientation: 1 as const,
-  marginTop: 5, marginBottom: 5, marginLeft: 5, marginRight: 5,
+  offsetTop: 0, offsetLeft: 0,
   copies: 1, remotePreview: false,
 })
 
@@ -39,7 +39,6 @@ function onUpdateRemote(value: boolean) {
       <PrintActions
         :layout="store.activeLayout"
         :print-settings="printSettings"
-        :receipt-width="store.activeTemplate?.receiptWidth ?? 80"
         @update-remote="onUpdateRemote"
       />
     </div>

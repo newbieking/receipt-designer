@@ -29,10 +29,8 @@ export interface PrintSettings {
   paperHeight: number
   lodopName: string
   orientation: 1 | 2
-  marginTop: number
-  marginBottom: number
-  marginLeft: number
-  marginRight: number
+  offsetTop: number
+  offsetLeft: number
   copies: number
   remotePreview: boolean
 }
@@ -44,10 +42,8 @@ export const defaultPrintSettings: PrintSettings = {
   paperHeight: 200,
   lodopName: '',
   orientation: 1,
-  marginTop: 5,
-  marginBottom: 10,
-  marginLeft: 5,
-  marginRight: 5,
+  offsetTop: 0,
+  offsetLeft: 0,
   copies: 1,
   remotePreview: false,
 }
