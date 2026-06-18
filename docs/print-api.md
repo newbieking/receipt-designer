@@ -42,7 +42,7 @@
 | id | BIGINT | PK | AUTO_INCREMENT | 主键 |
 | template_id | BIGINT | Y | | 关联 print_template.id |
 | field_id | VARCHAR(50) | Y | | 字段唯一 ID (UUID) |
-| field_type | VARCHAR(30) | Y | | 字段类型: text, kv, maskedKv, divider, image, qrcode, table, kvList, dishTable |
+| field_type | VARCHAR(30) | Y | | 字段类型: text, kv, maskedKv, divider, image, qrcode, table, kvList, dishTable 可前端自定义扩展 |
 | field_props | JSON | Y | | 字段属性 (完整 JSON) |
 | visible | TINYINT | Y | 1 | 是否可见 |
 | row_id | VARCHAR(50) | N | | 行分组 ID (同 rowId 的项在同一行) |

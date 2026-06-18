@@ -1,28 +1,12 @@
 {
-  "name": "@ql/receipt-designer",
-  "version": "0.1.0",
+  "name": "receipt-designer-workspace",
+  "private": true,
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts",
-    "./scenarios": "./src/scenarios/index.ts"
-  },
-  "typesVersions": {
-    "*": {
-      "*": ["./src/*"]
-    }
-  },
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "@vueuse/core": "^14.3.0",
-    "naive-ui": "^2.44.1",
-    "pinia": "^3.0.4",
-    "vue": "^3.5.34"
+    "dev": "pnpm --filter playground dev",
+    "build": "pnpm --filter @ql/receipt-designer type-check",
+    "test": "pnpm --filter @ql/receipt-designer test",
+    "type-check": "pnpm --filter @ql/receipt-designer type-check"
   },
   "devDependencies": {
     "@types/node": "^24.12.3",
