@@ -39,7 +39,7 @@ export interface PrintTemplate {
   module: string
   layout: LayoutItem[]
 
-  // 纸张/打印设置（原 PrintSettings 内联）
+  // 纸张/打印设置
   paperType: PaperType
   paperWidth: number
   paperHeight: number
@@ -50,6 +50,15 @@ export interface PrintTemplate {
   printerName: string
   copies: number
   remotePreview: boolean
+
+  // 模板分类
+  category: string       // 大类: pos, accom
+  subCategory: string    // 子类: receipt, kitchen, label, checkout 等
+
+  // 多租户 & 模板管理
+  sellerId: string       // 租户标识
+  isDefault: boolean     // 是否系统预设（默认模板）
+  sourceTemplateId: string // 引用的原始默认模板 ID（租户编辑默认模板时记录来源，用于重置）
 
   // 元数据
   remark: string
@@ -112,6 +121,11 @@ export function createDefaultPrintTemplate(): PrintTemplate {
     module: '',
     layout: [],
     ...defaultPrintSettings,
+    category: '',
+    subCategory: '',
+    sellerId: '',
+    isDefault: false,
+    sourceTemplateId: '',
     remark: '',
     macAddress: '',
     version: 1,
@@ -141,6 +155,11 @@ export function serializeTemplate(t: PrintTemplate): Record<string, any> {
     offsetLeft: t.offsetLeft,
     printerName: t.printerName,
     copies: t.copies,
+    category: t.category,
+    subCategory: t.subCategory,
+    sellerId: t.sellerId,
+    isDefault: t.isDefault,
+    sourceTemplateId: t.sourceTemplateId || null,
     remark: t.remark,
     macAddress: t.macAddress,
     layout: t.layout.map((item, i) => ({
@@ -184,6 +203,11 @@ export function deserializeTemplate(json: any): PrintTemplate {
     printerName: json.printerName || '',
     copies: json.copies ?? json.printNum ?? 1,
     remotePreview: json.remotePreview ?? json.boolPreview ?? false,
+    category: json.category || '',
+    subCategory: json.subCategory || '',
+    sellerId: json.sellerId ?? json.seller_id ?? '',
+    isDefault: json.isDefault ?? json.is_default ?? false,
+    sourceTemplateId: json.sourceTemplateId ?? json.source_template_id ?? '',
     remark: json.remark || '',
     macAddress: json.macAddress || '',
     version: json.version || 1,
