@@ -4,8 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./scenarios": "./src/scenarios/index.ts",
-    "./business/*": "./src/business/*/index.ts"
+    "./scenarios": "./src/scenarios/index.ts"
   },
   "typesVersions": {
     "*": {

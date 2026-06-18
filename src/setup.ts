@@ -6,17 +6,15 @@
  *
  * @example
  * ```ts
- * // 宿主项目 main.ts
- * import { createApp } from 'vue'
- * import { createPinia } from 'pinia'
- * import { setupDesigner, DesignerLayout } from 'receipt-designer'
- * import { diningScenario } from './business/dining'
+ * // 宿主项目中
+ * import { setupDesigner } from '@ql/receipt-designer'
+ * import { posScenario } from './scenarios/pos-dining'
  *
- * const app = createApp(App)
- * app.use(createPinia())
- * setupDesigner({ app, scenario: diningScenario })
- * app.mount('#app')
+ * setupDesigner({ app, scenario: posScenario })
  * ```
+ *
+ * 业务场景由宿主项目定义，实现 ScenarioProvider 接口即可。
+ * 参考: examples/dining-scenario/
  */
 import type { App } from 'vue'
 import type { ScenarioProvider } from './types/scenario'
