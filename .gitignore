@@ -32,3 +32,6 @@ coverage/
 
 # Spec workflow artifacts
 .specify/workflows/
+
+# Qwen Code local config
+.qwen/

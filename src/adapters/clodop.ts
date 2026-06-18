@@ -13,6 +13,7 @@
 
 import type { PrintSettings } from '@/types'
 import { useCLODOP } from '@/composables/useCLODOP'
+import { PRINTABLE_MARGIN } from '@/utils/constants'
 
 // ── 外部 LODOP 注入 ──────────────────────────────────
 // 宿主项目可通过 setExternalLODOP() 注入已有的 LODOP 实例
@@ -148,34 +149,9 @@ export function createPrintTask(options: LodopTaskOptions): boolean {
 }
 
 /**
- * 预览打印
- * 参考项目 previewHtml() 的等价实现
+ * 构建 CLODOP 打印任务
+ * 参考项目 createLodop() 的等价实现
  */
-export function previewPrint(options: LodopTaskOptions): boolean {
-  const success = createPrintTask(options)
-  if (!success) return false
-  const LODOP = getLODOP()
-  if (!LODOP) return false
-  const flag = LODOP.PREVIEW()
-  return flag !== 0
-}
-
-/**
- * 直接打印
- * 参考项目 printHtml() 的等价实现
- */
-export function directPrint(options: LodopTaskOptions): boolean {
-  const success = createPrintTask(options)
-  if (!success) return false
-  const LODOP = getLODOP()
-  if (!LODOP) return false
-  const flag = LODOP.PRINT()
-  return flag !== 0
-}
-
-// ── PrintSettings → LodopTaskOptions 转换 ─────────────
-
-const PRINTABLE_MARGIN = 4 // mm
 
 export function buildTaskOptions(
   settings: PrintSettings,

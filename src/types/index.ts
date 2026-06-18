@@ -203,11 +203,6 @@ function resolvePageSpec(paperWidth: number, paperType: PaperType): PageSpec {
   return 'A4'
 }
 
-// ── 向后兼容 ─────────────────────────────────────────
-
-/** @deprecated 使用 PrintTemplate */
-export type ReceiptTemplate = PrintTemplate
-
 export interface StorageData {
   version: number
   templates: PrintTemplate[]

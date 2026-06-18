@@ -1,8 +1,7 @@
 import type { LayoutItem, PrintSettings } from '@/types'
 import { generatePrintHTML } from './generatePrintHTML'
 import { createPrintTask, getLODOP, buildTaskOptions } from '@/adapters/clodop'
-
-const PRINTABLE_MARGIN = 4 // mm
+import { PRINTABLE_MARGIN } from './constants'
 
 export function previewPrint(
   layout: LayoutItem[],

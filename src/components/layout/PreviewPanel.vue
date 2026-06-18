@@ -5,6 +5,7 @@ import { useDragAndDrop } from '@/composables/useDragAndDrop'
 import { buildDropContext, resolveDropAction } from '@/utils/dropRules'
 import { executeDropAction } from '@/utils/dropActions'
 import { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
+import { PRINTABLE_MARGIN } from '@/utils/constants'
 import { getScenarioRendererMap } from '@/scenarios'
 import TextFieldRenderer from '@/components/fields/TextFieldRenderer.vue'
 import KvFieldRenderer from '@/components/fields/KvFieldRenderer.vue'
@@ -45,8 +46,6 @@ function getMergeIndicatorLeft(row: any, col: number): string {
 
 // ── Print settings ──────────────────────────────────────
 const printSettings = computed(() => store.printSettings)
-
-const PRINTABLE_MARGIN = 4 // mm — printer non-printable area (2mm each side)
 
 const paperStyle = computed(() => {
   const ps = printSettings.value

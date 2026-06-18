@@ -18,7 +18,6 @@ export { default as FieldLibrary } from '@/components/layout/FieldLibrary.vue'
 export { default as BottomDock } from '@/components/common/BottomDock.vue'
 
 // ── 打印设置组件 ──────────────────────────────────────
-export { default as PrintSettingsPanel } from '@/components/print/PrintSettingsPanel.vue'
 export { default as PrinterSelector } from '@/components/print/PrinterSelector.vue'
 export { default as PaperSettings } from '@/components/print/PaperSettings.vue'
 export { default as PrintActions } from '@/components/print/PrintActions.vue'
@@ -63,6 +62,7 @@ export { registerField, getDefaultProps } from '@/utils/fieldRegistry'
 export { generatePrintHTML } from '@/utils/generatePrintHTML'
 export { previewPrint, directPrint } from '@/utils/printTaskBuilder'
 export { groupIntoRows, getFlatIndex } from '@/utils/layoutUtils'
+export { PRINTABLE_MARGIN } from '@/utils/constants'
 
 // ── CLODOP 适配 ──────────────────────────────────────
 export {
