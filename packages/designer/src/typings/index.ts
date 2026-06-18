@@ -1,26 +1,26 @@
-export const BASE_FIELD_TYPES = ['text', 'kv', 'maskedKv', 'divider', 'image', 'qrcode', 'table', 'kvList'] as const
-export type BaseFieldType = typeof BASE_FIELD_TYPES[number]
+export const BASE_FIELD_TYPES = ['text', 'kv', 'maskedKv', 'divider', 'image', 'qrcode', 'table', 'kvList'] as const;
+export type BaseFieldType = typeof BASE_FIELD_TYPES[number];
 
-export type FieldType = string
+export type FieldType = string;
 
-export type FieldValueData = Record<string, string | number>
+export type FieldValueData = Record<string, string | number>;
 
 export interface LayoutItem {
-  id: string
-  type: FieldType
-  props: Record<string, any>
-  visible: boolean
-  rowId?: string
-  widthRatio?: number
-  businessKey?: string
+  id: string;
+  type: FieldType;
+  props: Record<string, any>;
+  visible: boolean;
+  rowId?: string;
+  widthRatio?: number;
+  businessKey?: string;
 }
 
 export interface LayoutRow {
-  rowId: string | null
-  items: LayoutItem[]
+  rowId: string | null;
+  items: LayoutItem[];
 }
 
-export type PaperType = 'receipt' | 'standard'
+export type PaperType = 'receipt' | 'standard';
 
 // ── 打印机绑定 ────────────────────────────────────────
 
@@ -29,14 +29,14 @@ export type PaperType = 'receipt' | 'standard'
  * 存储于 print_template_printer_binding 表
  */
 export interface PrinterBinding {
-  id: string
-  templateId: string
-  macAddress: string
-  printerName: string
-  copies: number
-  offsetTop: number
-  offsetLeft: number
-  remotePreview: boolean
+  id: string;
+  templateId: string;
+  macAddress: string;
+  printerName: string;
+  copies: number;
+  offsetTop: number;
+  offsetLeft: number;
+  remotePreview: boolean;
 }
 
 // ── 打印模板模型 ──────────────────────────────────────
@@ -48,36 +48,36 @@ export interface PrinterBinding {
  * 打印机配置独立存储于 print_template_printer_binding（通过 bindings 字段内联）
  */
 export interface PrintTemplate {
-  id: string
-  name: string
-  templateCode: string
-  module: string
-  layout: LayoutItem[]
+  id: string;
+  name: string;
+  templateCode: string;
+  module: string;
+  layout: LayoutItem[];
 
   // 纸张设置（属于模板，不属于 binding）
-  paperType: PaperType
-  paperWidth: number
-  paperHeight: number
-  lodopName: string
-  orientation: 1 | 2 | 3
+  paperType: PaperType;
+  paperWidth: number;
+  paperHeight: number;
+  lodopName: string;
+  orientation: 1 | 2 | 3;
 
   // 模板分类
-  category: string       // 大类: pos, accom
-  subCategory: string    // 子类: receipt, kitchen, label, checkout 等
+  category: string; // 大类: pos, accom
+  subCategory: string; // 子类: receipt, kitchen, label, checkout 等
 
   // 多租户 & 模板管理
-  sellerId: string
-  isDefault: boolean
-  sourceTemplateId: string
+  sellerId: string;
+  isDefault: boolean;
+  sourceTemplateId: string;
 
   // 打印机绑定（按 MAC 独立配置）
-  bindings: PrinterBinding[]
+  bindings: PrinterBinding[];
 
   // 元数据
-  remark: string
-  version: number
-  createdAt: string
-  updatedAt: string
+  remark: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
@@ -86,17 +86,17 @@ export interface PrintTemplate {
  */
 export interface PrintSettings {
   // 来自模板
-  paperType: PaperType
-  paperWidth: number
-  paperHeight: number
-  lodopName: string
-  orientation: 1 | 2 | 3
+  paperType: PaperType;
+  paperWidth: number;
+  paperHeight: number;
+  lodopName: string;
+  orientation: 1 | 2 | 3;
   // 来自 binding
-  printerName: string
-  copies: number
-  offsetTop: number
-  offsetLeft: number
-  remotePreview: boolean
+  printerName: string;
+  copies: number;
+  offsetTop: number;
+  offsetLeft: number;
+  remotePreview: boolean;
 }
 
 /**
@@ -114,8 +114,8 @@ export function extractPrintSettings(t: PrintTemplate, binding?: PrinterBinding)
     copies: binding?.copies ?? 1,
     offsetTop: binding?.offsetTop ?? 0,
     offsetLeft: binding?.offsetLeft ?? 0,
-    remotePreview: binding?.remotePreview ?? false,
-  }
+    remotePreview: binding?.remotePreview ?? false
+  };
 }
 
 export const defaultPrintSettings: PrintSettings = {
@@ -128,8 +128,8 @@ export const defaultPrintSettings: PrintSettings = {
   offsetTop: 0,
   offsetLeft: 0,
   copies: 1,
-  remotePreview: false,
-}
+  remotePreview: false
+};
 
 export function createDefaultPrintTemplate(): PrintTemplate {
   return {
@@ -152,8 +152,8 @@ export function createDefaultPrintTemplate(): PrintTemplate {
     remark: '',
     version: 1,
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
+    updatedAt: new Date().toISOString()
+  };
 }
 
 // ── 序列化/反序列化 ──────────────────────────────────
@@ -186,9 +186,9 @@ export function serializeTemplate(t: PrintTemplate): Record<string, any> {
       visible: item.visible,
       rowId: item.rowId ?? null,
       widthRatio: item.widthRatio ?? null,
-      sortOrder: i,
-    })),
-  }
+      sortOrder: i
+    }))
+  };
 }
 
 /**
@@ -203,8 +203,8 @@ export function serializeBinding(b: PrinterBinding): Record<string, any> {
     copies: b.copies,
     offsetTop: b.offsetTop,
     offsetLeft: b.offsetLeft,
-    remotePreview: b.remotePreview,
-  }
+    remotePreview: b.remotePreview
+  };
 }
 
 /**
@@ -217,8 +217,8 @@ export function deserializeTemplate(json: any): PrintTemplate {
     props: li.fieldProps || {},
     visible: li.visible !== false,
     rowId: li.rowId || undefined,
-    widthRatio: li.widthRatio || undefined,
-  }))
+    widthRatio: li.widthRatio || undefined
+  }));
 
   const bindings: PrinterBinding[] = (json.bindings || []).map((b: any) => ({
     id: String(b.id ?? crypto.randomUUID()),
@@ -228,8 +228,8 @@ export function deserializeTemplate(json: any): PrintTemplate {
     copies: b.copies ?? 1,
     offsetTop: b.offsetTop ?? 0,
     offsetLeft: b.offsetLeft ?? 0,
-    remotePreview: b.remotePreview ?? false,
-  }))
+    remotePreview: b.remotePreview ?? false
+  }));
 
   return {
     id: String(json.id ?? crypto.randomUUID()),
@@ -251,8 +251,8 @@ export function deserializeTemplate(json: any): PrintTemplate {
     remark: json.remark || '',
     version: json.version || 1,
     createdAt: json.createdAt || new Date().toISOString(),
-    updatedAt: json.updatedAt || new Date().toISOString(),
-  }
+    updatedAt: json.updatedAt || new Date().toISOString()
+  };
 }
 
 /**
@@ -267,53 +267,53 @@ export function deserializeBinding(json: any): PrinterBinding {
     copies: json.copies ?? 1,
     offsetTop: json.offsetTop ?? json.offset_top ?? 0,
     offsetLeft: json.offsetLeft ?? json.offset_left ?? 0,
-    remotePreview: json.remotePreview ?? json.remote_preview ?? false,
-  }
+    remotePreview: json.remotePreview ?? json.remote_preview ?? false
+  };
 }
 
 // ── 辅助 ─────────────────────────────────────────────
 
-type PageSpec = 'ONE_THIRD' | 'A4' | 'A5' | 'mm80' | 'mm58'
+type PageSpec = 'ONE_THIRD' | 'A4' | 'A5' | 'mm80' | 'mm58';
 
 function resolvePageSpec(paperWidth: number, paperType: PaperType): PageSpec {
   if (paperType === 'receipt') {
-    return paperWidth <= 60 ? 'mm58' : 'mm80'
+    return paperWidth <= 60 ? 'mm58' : 'mm80';
   }
-  return 'A4'
+  return 'A4';
 }
 
 export interface StorageData {
-  version: number
-  templates: PrintTemplate[]
-  activeTemplateId: string | null
+  version: number;
+  templates: PrintTemplate[];
+  activeTemplateId: string | null;
 }
 
 export interface ConfigField {
-  key: string
-  label: string
-  type: 'text' | 'number' | 'color' | 'select' | 'toggle' | 'image-upload'
-  min?: number
-  max?: number
-  options?: string[]
-  default: any
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'color' | 'select' | 'toggle' | 'image-upload';
+  min?: number;
+  max?: number;
+  options?: string[];
+  default: any;
 }
 
 export interface TableColumn {
-  key: string
-  label: string
-  visible: boolean
+  key: string;
+  label: string;
+  visible: boolean;
 }
 
 export interface KvListItem {
-  label: string
-  valueKey: string
+  label: string;
+  valueKey: string;
 }
 
 export interface FieldRegistration {
-  type: string
-  label: string
-  icon?: string
-  defaultProps: Record<string, any>
-  configSchema: ConfigField[]
-  toInlineHTML: (props: Record<string, any>, data?: FieldValueData) => string
+  type: string;
+  label: string;
+  icon?: string;
+  defaultProps: Record<string, any>;
+  configSchema: ConfigField[];
+  toInlineHTML: (props: Record<string, any>, data?: FieldValueData) => string;
 }

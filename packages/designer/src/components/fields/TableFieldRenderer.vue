@@ -1,27 +1,27 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 
 const defaultColumns = [
   { key: 'name', label: '名称', visible: true },
   { key: 'price', label: '单价', visible: true },
   { key: 'quantity', label: '数量', visible: true },
-  { key: 'subtotal', label: '小计', visible: true },
-]
+  { key: 'subtotal', label: '小计', visible: true }
+];
 
 function getVisibleColumns(item: LayoutItem) {
   const cols = Array.isArray(item.props.columns) && item.props.columns.length > 0
     ? item.props.columns
-    : defaultColumns
-  return cols.filter((c: any) => c.visible !== false)
+    : defaultColumns;
+  return cols.filter((c: any) => c.visible !== false);
 }
 </script>
 
@@ -34,14 +34,14 @@ function getVisibleColumns(item: LayoutItem) {
     <table>
       <thead v-if="item.props.showHeader !== false">
         <tr>
-          <th v-for="col in getVisibleColumns(item)" :key="col.key" :class="'col-' + col.key">
+          <th v-for="col in getVisibleColumns(item)" :key="col.key" :class="`col-${col.key}`">
             {{ col.label }}
           </th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td v-for="col in getVisibleColumns(item)" :key="col.key" :class="'col-' + col.key">
+          <td v-for="col in getVisibleColumns(item)" :key="col.key" :class="`col-${col.key}`">
             —
           </td>
         </tr>

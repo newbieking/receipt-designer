@@ -1,13 +1,13 @@
 <script setup lang="ts">
 defineProps<{
-  label: string
-  modelValue: string | number
-  options: { value: string | number; label: string }[]
-}>()
+  label: string;
+  modelValue: string | number;
+  options: { value: string | number; label: string }[];
+}>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: string | number]
-}>()
+  'update:modelValue': [value: string | number];
+}>();
 </script>
 
 <template>
@@ -20,7 +20,9 @@ const emit = defineEmits<{
         class="radio-btn"
         :class="{ active: modelValue === opt.value }"
         @click="emit('update:modelValue', opt.value)"
-      >{{ opt.label }}</button>
+      >
+        {{ opt.label }}
+      </button>
     </div>
   </div>
 </template>

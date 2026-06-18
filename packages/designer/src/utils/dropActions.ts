@@ -1,9 +1,9 @@
-﻿import type { DropAction } from './dropRules'
-import type { LayoutItem } from '../typings'
-import { getDefaultProps } from './fieldRegistry'
+import type { LayoutItem } from '../typings';
+import type { DropAction } from './dropRules';
+import { getDefaultProps } from './fieldRegistry';
 
 interface DropStore {
-  insertAtPosition: (item: LayoutItem, targetRow: number, targetCol: number, joinRow: boolean) => void
+  insertAtPosition: (item: LayoutItem, targetRow: number, targetCol: number, joinRow: boolean) => void;
 }
 
 export function executeDropAction(action: DropAction, store: DropStore): void {
@@ -12,8 +12,8 @@ export function executeDropAction(action: DropAction, store: DropStore): void {
       id: crypto.randomUUID(),
       type: action.fieldType,
       props: action.props ? { ...action.props } : getDefaultProps(action.fieldType),
-      visible: true,
-    }
-    store.insertAtPosition(item, action.targetRow, action.targetCol, action.joinRow)
+      visible: true
+    };
+    store.insertAtPosition(item, action.targetRow, action.targetCol, action.joinRow);
   }
 }

@@ -1,40 +1,40 @@
-﻿<script setup lang="ts">
-import { ref, provide } from 'vue'
-import FieldLibrary from './FieldLibrary.vue'
-import PreviewPanel from './PreviewPanel.vue'
-import PropertyPanel from './PropertyPanel.vue'
-import TemplateSelector from '../common/TemplateSelector.vue'
-import BottomDock from '../common/BottomDock.vue'
-import { registerScenario, getActiveScenario, SCENARIO_KEY } from '../../scenarios'
-import { registerField } from '../../utils/fieldRegistry'
-import { useTemplateStore } from '../../store/templateStore'
-import { setExternalLODOP } from '../../adapters/clodop'
-import type { ScenarioProvider } from '../../typings/scenario'
-import type { PrintTemplate } from '../../typings'
+<script setup lang="ts">
+import type { PrintTemplate } from '../../typings';
+import type { ScenarioProvider } from '../../typings/scenario';
+import { provide, ref } from 'vue';
+import { setExternalLODOP } from '../../adapters/clodop';
+import { getActiveScenario, registerScenario, SCENARIO_KEY } from '../../scenarios';
+import { useTemplateStore } from '../../store/templateStore';
+import { registerField } from '../../utils/fieldRegistry';
+import BottomDock from '../common/BottomDock.vue';
+import TemplateSelector from '../common/TemplateSelector.vue';
+import FieldLibrary from './FieldLibrary.vue';
+import PreviewPanel from './PreviewPanel.vue';
+import PropertyPanel from './PropertyPanel.vue';
 
 const props = withDefaults(defineProps<{
   /** 业务场景提供者 */
-  scenario?: ScenarioProvider
+  scenario?: ScenarioProvider;
   /** 宿主 LODOP 对象（如已加载可不传） */
-  lodop?: any
+  lodop?: any;
 }>(), {
   scenario: undefined,
-  lodop: undefined,
-})
+  lodop: undefined
+});
 
 const emit = defineEmits<{
-  save: [payload: Record<string, any>]
-  close: []
-}>()
+  save: [payload: Record<string, any>];
+  close: [];
+}>();
 
-const dockExpanded = ref(false)
+const dockExpanded = ref(false);
 
 // ── 自初始化 ──────────────────────────────────────────
 
 // 1. 注册场景
-const activeScenario = props.scenario || getActiveScenario()
+const activeScenario = props.scenario || getActiveScenario();
 if (activeScenario) {
-  registerScenario(activeScenario)
+  registerScenario(activeScenario);
   // 注册字段类型
   for (const ft of activeScenario.fieldTypes) {
     registerField({
@@ -42,23 +42,23 @@ if (activeScenario) {
       label: ft.label,
       defaultProps: ft.defaultProps,
       configSchema: ft.configSchema,
-      toInlineHTML: ft.toInlineHTML,
-    })
+      toInlineHTML: ft.toInlineHTML
+    });
   }
 }
 
 // 2. 注入 CLODOP
 if (props.lodop) {
-  setExternalLODOP(props.lodop)
+  setExternalLODOP(props.lodop);
 }
 
 // 3. provide scenario（供子组件 inject）
 if (activeScenario) {
-  provide(SCENARIO_KEY, activeScenario)
+  provide(SCENARIO_KEY, activeScenario);
 }
 
 // ── Store（需在 Pinia 安装后访问） ────────────────────
-const store = useTemplateStore()
+const store = useTemplateStore();
 
 // ── 暴露方法 ──────────────────────────────────────────
 
@@ -69,37 +69,37 @@ const store = useTemplateStore()
  */
 function open(templateId?: string, templateCode?: string) {
   if (templateId) {
-    store.switchTemplate(templateId)
+    store.switchTemplate(templateId);
   } else {
-    store.createTemplate()
+    store.createTemplate();
   }
   if (templateCode && store.activeTemplate) {
-    store.activeTemplate.templateCode = templateCode
+    store.activeTemplate.templateCode = templateCode;
   }
 }
 
 function getTemplate(): PrintTemplate | null {
-  return store.activeTemplate
+  return store.activeTemplate;
 }
 
-defineExpose({ open, getTemplate })
+defineExpose({ open, getTemplate });
 </script>
 
 <template>
   <div class="designer-layout">
     <aside class="panel-left">
-      <TemplateSelector />
-      <FieldLibrary />
+      <template-selector />
+      <field-library />
     </aside>
     <main class="panel-center">
       <div class="center-content">
-        <PreviewPanel />
+        <preview-panel />
       </div>
     </main>
     <aside class="panel-right">
-      <PropertyPanel />
+      <property-panel />
     </aside>
-    <BottomDock :expanded="dockExpanded" @toggle="dockExpanded = !dockExpanded" @save="(p) => emit('save', p)" />
+    <bottom-dock :expanded="dockExpanded" @toggle="dockExpanded = !dockExpanded" @save="(p) => emit('save', p)" />
   </div>
 </template>
 

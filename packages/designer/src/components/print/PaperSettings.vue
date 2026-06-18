@@ -1,21 +1,21 @@
-﻿<script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import type { PrintSettings } from '../../typings'
+<script setup lang="ts">
+import type { PrintSettings } from '../../typings';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
-  settings: PrintSettings
-}>()
+  settings: PrintSettings;
+}>();
 
 const emit = defineEmits<{
-  update: [settings: Partial<PrintSettings>]
-}>()
+  update: [settings: Partial<PrintSettings>];
+}>();
 
 interface PaperPreset {
-  label: string
-  paperType: 'receipt' | 'standard'
-  lodopName: string
-  w: number
-  h: number
+  label: string;
+  paperType: 'receipt' | 'standard';
+  lodopName: string;
+  w: number;
+  h: number;
 }
 
 const presets: PaperPreset[] = [
@@ -26,58 +26,69 @@ const presets: PaperPreset[] = [
   { label: 'A4（210×297mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 210, h: 297 },
   { label: 'A5（148×210mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 148, h: 210 },
   { label: '三等分（241×93mm）', paperType: 'standard', lodopName: 'CreateCustomPage', w: 241, h: 93 },
-  { label: '自定义纸张大小', paperType: 'standard', lodopName: 'CreateCustomPage', w: 0, h: 0 },
-]
+  { label: '自定义纸张大小', paperType: 'standard', lodopName: 'CreateCustomPage', w: 0, h: 0 }
+];
 
 function matchPreset(ps: PrintSettings): string {
   return presets.find((p) => {
-    if (p.lodopName !== ps.lodopName) return false
-    if (p.paperType !== ps.paperType) return false
-    if (p.w > 0) return p.w === ps.paperWidth
-    return true
-  })?.label ?? ''
+    if (p.lodopName !== ps.lodopName) {
+      return false;
+    }
+    if (p.paperType !== ps.paperType) {
+      return false;
+    }
+    if (p.w > 0) {
+      return p.w === ps.paperWidth;
+    }
+    return true;
+  })?.label ?? '';
 }
 
-const selectedPreset = ref(matchPreset(props.settings))
-let skipWatch = false
+const selectedPreset = ref(matchPreset(props.settings));
+let skipWatch = false;
 
 watch(() => props.settings, (s) => {
-  if (skipWatch) { skipWatch = false; return }
-  const matched = matchPreset(s)
-  if (matched && matched !== selectedPreset.value) {
-    selectedPreset.value = matched
+  if (skipWatch) {
+    skipWatch = false;
+    return;
   }
-}, { deep: true })
+  const matched = matchPreset(s);
+  if (matched && matched !== selectedPreset.value) {
+    selectedPreset.value = matched;
+  }
+}, { deep: true });
 
-const selectedPresetObj = computed(() => presets.find((p) => p.label === selectedPreset.value))
-const isReceipt = computed(() => selectedPresetObj.value?.paperType === 'receipt')
-const isCustomReceipt = computed(() => isReceipt.value && selectedPresetObj.value?.w === 0)
-const isCustomStandard = computed(() => !isReceipt.value && selectedPresetObj.value?.w === 0)
+const selectedPresetObj = computed(() => presets.find(p => p.label === selectedPreset.value));
+const isReceipt = computed(() => selectedPresetObj.value?.paperType === 'receipt');
+const isCustomReceipt = computed(() => isReceipt.value && selectedPresetObj.value?.w === 0);
+const isCustomStandard = computed(() => !isReceipt.value && selectedPresetObj.value?.w === 0);
 
 function onPresetChange(label: string) {
-  selectedPreset.value = label
-  skipWatch = true
-  const preset = presets.find((p) => p.label === label)
-  if (!preset) return
+  selectedPreset.value = label;
+  skipWatch = true;
+  const preset = presets.find(p => p.label === label);
+  if (!preset) {
+    return;
+  }
   const updates: Partial<PrintSettings> = {
     paperType: preset.paperType,
     lodopName: preset.lodopName,
     paperHeight: preset.h,
-    orientation: 1,
-  }
+    orientation: 1
+  };
   if (preset.w > 0) {
-    updates.paperWidth = preset.w
+    updates.paperWidth = preset.w;
   } else if (preset.paperType === 'receipt') {
-    updates.paperWidth = 76
+    updates.paperWidth = 76;
   } else {
-    updates.paperWidth = 210
-    updates.paperHeight = 297
+    updates.paperWidth = 210;
+    updates.paperHeight = 297;
   }
-  emit('update', updates)
+  emit('update', updates);
 }
 
 function update(key: string, value: any) {
-  emit('update', { [key]: value })
+  emit('update', { [key]: value });
 }
 </script>
 
@@ -100,27 +111,35 @@ function update(key: string, value: any) {
     <div v-if="isCustomReceipt" class="row">
       <label class="field half">
         <span class="label">小票宽度 (mm)</span>
-        <input type="number" :value="settings.paperWidth" min="20" max="200"
+        <input
+          type="number" :value="settings.paperWidth" min="20" max="200"
           @input="update('paperWidth', Number(($event.target as HTMLInputElement).value))"
-          @change="update('paperWidth', Math.max(20, Math.min(200, Number(($event.target as HTMLInputElement).value))))" />
+          @change="update('paperWidth', Math.max(20, Math.min(200, Number(($event.target as HTMLInputElement).value))))"
+        >
       </label>
     </div>
-    <p v-if="isReceipt" class="hint">高度由打印内容自动决定</p>
+    <p v-if="isReceipt" class="hint">
+      高度由打印内容自动决定
+    </p>
 
     <!-- Standard custom size -->
     <div v-if="isCustomStandard">
       <div class="row">
         <label class="field half">
           <span class="label">纸张宽度 (mm)</span>
-          <input type="number" :value="settings.paperWidth" min="20" max="500"
+          <input
+            type="number" :value="settings.paperWidth" min="20" max="500"
             @input="update('paperWidth', Number(($event.target as HTMLInputElement).value))"
-            @change="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))" />
+            @change="update('paperWidth', Math.max(20, Math.min(500, Number(($event.target as HTMLInputElement).value))))"
+          >
         </label>
         <label class="field half">
           <span class="label">纸张高度 (mm)</span>
-          <input type="number" :value="settings.paperHeight" min="20" max="1000"
+          <input
+            type="number" :value="settings.paperHeight" min="20" max="1000"
             @input="update('paperHeight', Number(($event.target as HTMLInputElement).value))"
-            @change="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))" />
+            @change="update('paperHeight', Math.max(20, Math.min(1000, Number(($event.target as HTMLInputElement).value))))"
+          >
         </label>
       </div>
     </div>
@@ -136,39 +155,112 @@ function update(key: string, value: any) {
 
     <label class="field required">
       <span class="label">打印份数 <span class="req">*</span></span>
-      <input type="number" :value="settings.copies" min="1" max="99" required
+      <input
+        type="number" :value="settings.copies" min="1" max="99" required
         @input="update('copies', Number(($event.target as HTMLInputElement).value))"
-        @change="update('copies', Math.max(1, Math.min(99, Math.round(Number(($event.target as HTMLInputElement).value)))))" />
+        @change="update('copies', Math.max(1, Math.min(99, Math.round(Number(($event.target as HTMLInputElement).value)))))"
+      >
     </label>
 
-    <div class="section-label">偏移设置（mm）</div>
+    <div class="section-label">
+      偏移设置（mm）
+    </div>
     <div class="row">
       <label class="field quarter">
         <span class="label">上偏移</span>
-        <input type="text" inputmode="numeric" :value="settings.offsetTop"
-          @change="update('offsetTop', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))" />
+        <input
+          type="text" inputmode="numeric" :value="settings.offsetTop"
+          @change="update('offsetTop', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))"
+        >
       </label>
       <label class="field quarter">
         <span class="label">左偏移</span>
-        <input type="text" inputmode="numeric" :value="settings.offsetLeft"
-          @change="update('offsetLeft', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))" />
+        <input
+          type="text" inputmode="numeric" :value="settings.offsetLeft"
+          @change="update('offsetLeft', Math.min(50, Math.max(-50, Number(($event.target as HTMLInputElement).value) || 0)))"
+        >
       </label>
     </div>
   </div>
 </template>
 
 <style scoped>
-.paper-settings { display: flex; flex-direction: column; gap: 10px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.label { font-size: 12px; color: #666; font-weight: 500; }
-.req { color: #e53935; font-weight: 700; }
-.required .label { color: #333; font-weight: 600; }
-.hint { font-size: 11px; color: #2196f3; margin: 0; padding: 4px 8px; background: #e3f2fd; border-radius: 4px; }
-.section-label { font-size: 12px; color: #999; border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px; }
-.row { display: flex; gap: 8px; }
-.half { flex: 1; }
-.quarter { flex: 1; }
-input, select { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
-.required input, .required select { border-color: #b0bec5; background: #fafafa; }
-input:focus, select:focus { outline: none; border-color: #2196f3; box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15); }
+.paper-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.req {
+  color: #e53935;
+  font-weight: 700;
+}
+
+.required .label {
+  color: #333;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 11px;
+  color: #2196f3;
+  margin: 0;
+  padding: 4px 8px;
+  background: #e3f2fd;
+  border-radius: 4px;
+}
+
+.section-label {
+  font-size: 12px;
+  color: #999;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.half {
+  flex: 1;
+}
+
+.quarter {
+  flex: 1;
+}
+
+input,
+select {
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.required input,
+.required select {
+  border-color: #b0bec5;
+  background: #fafafa;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.15);
+}
 </style>

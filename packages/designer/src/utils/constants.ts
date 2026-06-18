@@ -3,4 +3,4 @@
  */
 
 /** 打印机不可打印区域 (mm)，每边约 2mm，共 4mm */
-export const PRINTABLE_MARGIN = 4
+export const PRINTABLE_MARGIN = 4;

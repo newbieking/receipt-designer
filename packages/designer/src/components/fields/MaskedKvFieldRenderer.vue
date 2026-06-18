@@ -1,23 +1,23 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
-import { resolveFieldValue } from '../../utils/fieldRegistry'
-import { maskValue } from '../../utils/maskUtils'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
+import { resolveFieldValue } from '../../utils/fieldRegistry';
+import { maskValue } from '../../utils/maskUtils';
 
 const props = defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 
 function getDisplayValue(): string {
-  const raw = resolveFieldValue(props.item.props.valueKey)
+  const raw = resolveFieldValue(props.item.props.valueKey);
   if (props.item.props.masked) {
-    return maskValue(raw)
+    return maskValue(raw);
   }
-  return raw
+  return raw;
 }
 </script>
 
@@ -26,14 +26,14 @@ function getDisplayValue(): string {
     class="masked-kv-field"
     :class="{ selected }"
     :style="{
-      fontSize: item.props.fontSize + 'px',
+      fontSize: `${item.props.fontSize}px`,
       color: item.props.inverseColor ? '#ffffff' : item.props.color,
       backgroundColor: item.props.inverseColor ? item.props.color : 'transparent',
       textAlign: item.props.align,
       fontWeight: item.props.bold ? 'bold' : 'normal',
-      marginTop: item.props.marginTop + 'px',
-      marginBottom: item.props.marginBottom + 'px',
-      padding: item.props.inverseColor ? '2px 4px' : '0',
+      marginTop: `${item.props.marginTop}px`,
+      marginBottom: `${item.props.marginBottom}px`,
+      padding: item.props.inverseColor ? '2px 4px' : '0'
     }"
     @click="$emit('select')"
   >

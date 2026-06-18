@@ -1,63 +1,69 @@
-﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
-import type { LayoutItem } from '../../typings'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
-  item: LayoutItem
-}>()
+  item: LayoutItem;
+}>();
 
 const emit = defineEmits<{
-  update: [props: Record<string, any>]
-  delete: []
-}>()
+  update: [props: Record<string, any>];
+  delete: [];
+}>();
 
-const isDragging = ref(false)
-const fileInput = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
 
-const hasImage = computed(() => !!props.item.props.src)
+const hasImage = computed(() => !!props.item.props.src);
 
 function update(key: string, value: any) {
-  emit('update', { [key]: value })
+  emit('update', { [key]: value });
 }
 
 function readFile(file: File) {
-  if (!file.type.startsWith('image/')) return
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    update('src', e.target?.result as string)
+  if (!file.type.startsWith('image/')) {
+    return;
   }
-  reader.readAsDataURL(file)
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    update('src', e.target?.result as string);
+  };
+  reader.readAsDataURL(file);
 }
 
 function onFileChange(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (file) readFile(file)
-  input.value = ''
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (file) {
+    readFile(file);
+  }
+  input.value = '';
 }
 
 function onDragOver(e: DragEvent) {
-  e.preventDefault()
-  isDragging.value = true
+  e.preventDefault();
+  isDragging.value = true;
 }
 
 function onDragLeave() {
-  isDragging.value = false
+  isDragging.value = false;
 }
 
 function onDrop(e: DragEvent) {
-  e.preventDefault()
-  isDragging.value = false
-  const file = e.dataTransfer?.files[0]
-  if (file) readFile(file)
+  e.preventDefault();
+  isDragging.value = false;
+  const file = e.dataTransfer?.files[0];
+  if (file) {
+    readFile(file);
+  }
 }
 
 function openPicker() {
-  fileInput.value?.click()
+  fileInput.value?.click();
 }
 
 function clearImage() {
-  update('src', '')
+  update('src', '');
 }
 </script>
 
@@ -69,31 +75,35 @@ function clearImage() {
       accept="image/*"
       class="file-input"
       @change="onFileChange"
-    />
+    >
     <div
       class="upload-zone"
-      :class="{ dragging: isDragging, 'has-image': hasImage }"
+      :class="{ 'dragging': isDragging, 'has-image': hasImage }"
       @click="openPicker"
       @dragover="onDragOver"
       @dragleave="onDragLeave"
       @drop="onDrop"
     >
-      <img v-if="hasImage" :src="item.props.src" class="preview-img" />
+      <img v-if="hasImage" :src="item.props.src" class="preview-img">
       <template v-else>
         <span class="upload-icon">🖼</span>
         <span class="upload-text">点击或拖拽图片到此处</span>
       </template>
     </div>
-    <button v-if="hasImage" class="btn-clear" @click="clearImage">清除图片</button>
+    <button v-if="hasImage" class="btn-clear" @click="clearImage">
+      清除图片
+    </button>
     <label class="field">
       <span class="label">宽度 (px)</span>
-      <input type="number" :value="item.props.width" min="10" max="300" @input="update('width', Number(($event.target as HTMLInputElement).value))" />
+      <input type="number" :value="item.props.width" min="10" max="300" @input="update('width', Number(($event.target as HTMLInputElement).value))">
     </label>
     <label class="field">
       <span class="label">高度 (px)</span>
-      <input type="number" :value="item.props.height" min="10" max="300" @input="update('height', Number(($event.target as HTMLInputElement).value))" />
+      <input type="number" :value="item.props.height" min="10" max="300" @input="update('height', Number(($event.target as HTMLInputElement).value))">
     </label>
-    <button class="btn-delete" @click="$emit('delete')">删除该行</button>
+    <button class="btn-delete" @click="$emit('delete')">
+      删除该行
+    </button>
   </div>
 </template>
 
@@ -116,7 +126,7 @@ function clearImage() {
   font-weight: 500;
 }
 
-input[type="number"] {
+input[type='number'] {
   padding: 6px 8px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -138,7 +148,9 @@ input[type="number"] {
   border-radius: 8px;
   background: #fafafa;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
   min-height: 100px;
 }
 
@@ -188,6 +200,18 @@ input[type="number"] {
   background: #ffcdd2;
 }
 
-.btn-delete { padding: 8px; background: #ffebee; color: #e53935; border: 1px solid #ffcdd2; border-radius: 4px; cursor: pointer; font-size: 13px; margin-top: 4px; }
-.btn-delete:hover { background: #ffcdd2; }
+.btn-delete {
+  padding: 8px;
+  background: #ffebee;
+  color: #e53935;
+  border: 1px solid #ffcdd2;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.btn-delete:hover {
+  background: #ffcdd2;
+}
 </style>

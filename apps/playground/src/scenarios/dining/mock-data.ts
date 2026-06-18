@@ -1,9 +1,9 @@
 export interface MockItem {
-  name: string
-  price?: number
-  quantity?: number
-  subtotal?: number
-  isExtra?: boolean
+  name: string;
+  price?: number;
+  quantity?: number;
+  subtotal?: number;
+  isExtra?: boolean;
 }
 
 export const defaultMockItems: MockItem[] = [
@@ -13,8 +13,8 @@ export const defaultMockItems: MockItem[] = [
   { name: '麻婆豆腐', price: 28.0, quantity: 2, subtotal: 56.0 },
   { name: '米饭', price: 3.0, quantity: 3, subtotal: 9.0 },
   { name: '可乐', price: 5.0, quantity: 2, subtotal: 10.0 },
-  { name: '酸辣汤', price: 22.0, quantity: 1, subtotal: 22.0 },
-]
+  { name: '酸辣汤', price: 22.0, quantity: 1, subtotal: 22.0 }
+];
 
 export const mockDataSources: Record<string, string> = {
   // 基础信息
@@ -67,5 +67,5 @@ export const mockDataSources: Record<string, string> = {
   // 通用
   totalAmount: '¥135.00',
   paymentMethod: '微信支付',
-  remark: '不要辣',
-}
+  remark: '不要辣'
+};

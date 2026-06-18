@@ -1,4 +1,4 @@
-import type { ConfigField } from './index'
+import type { ConfigField } from './index';
 
 export const fieldDefaults: Record<string, Record<string, any>> = {
   text: {
@@ -9,7 +9,7 @@ export const fieldDefaults: Record<string, Record<string, any>> = {
     bold: false,
     inverseColor: false,
     marginTop: 0,
-    marginBottom: 0,
+    marginBottom: 0
   },
   kv: {
     label: '字段',
@@ -20,7 +20,7 @@ export const fieldDefaults: Record<string, Record<string, any>> = {
     bold: false,
     inverseColor: false,
     marginTop: 0,
-    marginBottom: 0,
+    marginBottom: 0
   },
   maskedKv: {
     label: '字段',
@@ -32,39 +32,39 @@ export const fieldDefaults: Record<string, Record<string, any>> = {
     bold: false,
     inverseColor: false,
     marginTop: 0,
-    marginBottom: 0,
+    marginBottom: 0
   },
   divider: {
     lineWidth: 1,
     lineColor: '#000000',
     lineStyle: 'solid',
     marginTop: 8,
-    marginBottom: 8,
+    marginBottom: 8
   },
   image: {
     src: '',
     stretch: false,
     color: '#000000',
     width: 60,
-    height: 60,
+    height: 60
   },
   qrcode: {
     size: 40,
-    contentKey: '',
+    contentKey: ''
   },
   table: {
     columns: [
       { key: 'name', label: '名称', visible: true },
       { key: 'price', label: '单价', visible: true },
       { key: 'quantity', label: '数量', visible: true },
-      { key: 'subtotal', label: '小计', visible: true },
+      { key: 'subtotal', label: '小计', visible: true }
     ],
-    showHeader: true,
+    showHeader: true
   },
   kvList: {
-    items: [],
-  },
-}
+    items: []
+  }
+};
 
 export const fieldSchemas: Record<string, ConfigField[]> = {
   text: [
@@ -75,7 +75,7 @@ export const fieldSchemas: Record<string, ConfigField[]> = {
     { key: 'bold', label: '加粗', type: 'toggle', default: false },
     { key: 'inverseColor', label: '反转底色', type: 'toggle', default: false },
     { key: 'marginTop', label: '上边距', type: 'number', min: 0, max: 100, default: 0 },
-    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 },
+    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 }
   ],
   kv: [
     { key: 'label', label: '标签', type: 'text', default: '字段' },
@@ -85,7 +85,7 @@ export const fieldSchemas: Record<string, ConfigField[]> = {
     { key: 'bold', label: '加粗', type: 'toggle', default: false },
     { key: 'inverseColor', label: '反转底色', type: 'toggle', default: false },
     { key: 'marginTop', label: '上边距', type: 'number', min: 0, max: 100, default: 0 },
-    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 },
+    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 }
   ],
   maskedKv: [
     { key: 'label', label: '标签', type: 'text', default: '字段' },
@@ -96,27 +96,27 @@ export const fieldSchemas: Record<string, ConfigField[]> = {
     { key: 'bold', label: '加粗', type: 'toggle', default: false },
     { key: 'inverseColor', label: '反转底色', type: 'toggle', default: false },
     { key: 'marginTop', label: '上边距', type: 'number', min: 0, max: 100, default: 0 },
-    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 },
+    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 0 }
   ],
   divider: [
     { key: 'lineWidth', label: '线宽', type: 'number', min: 1, max: 10, default: 1 },
     { key: 'lineColor', label: '颜色', type: 'color', default: '#000000' },
     { key: 'lineStyle', label: '线型', type: 'select', options: ['solid', 'dashed', 'dotted'], default: 'solid' },
     { key: 'marginTop', label: '上边距', type: 'number', min: 0, max: 100, default: 8 },
-    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 8 },
+    { key: 'marginBottom', label: '下边距', type: 'number', min: 0, max: 100, default: 8 }
   ],
   image: [
     { key: 'src', label: '图片地址', type: 'text', default: '' },
     { key: 'stretch', label: '铺满', type: 'toggle', default: false },
     { key: 'color', label: '颜色', type: 'select', options: ['#000000', '#ff0000'], default: '#000000' },
     { key: 'width', label: '宽度', type: 'number', min: 10, max: 300, default: 60 },
-    { key: 'height', label: '高度', type: 'number', min: 10, max: 300, default: 60 },
+    { key: 'height', label: '高度', type: 'number', min: 10, max: 300, default: 60 }
   ],
   qrcode: [
-    { key: 'size', label: '尺寸', type: 'select', options: ['30', '40', '50', '60'], default: 40 },
+    { key: 'size', label: '尺寸', type: 'select', options: ['30', '40', '50', '60'], default: 40 }
   ],
   table: [
-    { key: 'showHeader', label: '显示表头', type: 'toggle', default: true },
+    { key: 'showHeader', label: '显示表头', type: 'toggle', default: true }
   ],
-  kvList: [],
-}
+  kvList: []
+};

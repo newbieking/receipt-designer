@@ -1,41 +1,44 @@
-﻿<script setup lang="ts">
-import { ref, watch, nextTick, computed } from 'vue'
-import { NQrCode } from 'naive-ui'
-import type { LayoutItem } from '../../typings'
-import { resolveFieldValue } from '../../utils/fieldRegistry'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
+import { NQrCode } from 'naive-ui';
+import { computed, nextTick, ref, watch } from 'vue';
+import { resolveFieldValue } from '../../utils/fieldRegistry';
 
 const props = defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 
-const dataUrl = ref('')
-const generatorRef = ref<HTMLElement | null>(null)
+const dataUrl = ref('');
+const generatorRef = ref<HTMLElement | null>(null);
 
-const content = computed(() => resolveFieldValue(props.item.props.contentKey))
-const size = computed(() => props.item.props.size || 40)
+const content = computed(() => resolveFieldValue(props.item.props.contentKey));
+const size = computed(() => props.item.props.size || 40);
 
 async function generate() {
-  await nextTick()
-  await nextTick()
-  const el = generatorRef.value
-  if (!el) return
-  const canvas = el.querySelector('canvas')
+  await nextTick();
+  await nextTick();
+  const el = generatorRef.value;
+  if (!el) {
+    return;
+  }
+  const canvas = el.querySelector('canvas');
   if (canvas) {
-    dataUrl.value = canvas.toDataURL('image/png')
-    props.item.props._qrDataUrl = dataUrl.value
+    dataUrl.value = canvas.toDataURL('image/png');
   }
 }
 
 watch(
   () => [props.item.props.contentKey, props.item.props.size],
-  () => { setTimeout(generate, 200) },
-  { immediate: true },
-)
+  () => {
+    setTimeout(generate, 200);
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -46,11 +49,13 @@ watch(
   >
     <!-- Hidden NQrCode for canvas generation -->
     <div ref="generatorRef" class="qr-generator">
-      <NQrCode :value="content" :size="size" />
+      <n-qr-code :value="content" :size="size" />
     </div>
     <!-- Visible image -->
-    <img v-if="dataUrl" :src="dataUrl" class="qr-img" :style="{ width: size + 'px', height: size + 'px' }" />
-    <div v-else class="qr-placeholder" :style="{ width: size + 'px', height: size + 'px' }">二维码</div>
+    <img v-if="dataUrl" :src="dataUrl" class="qr-img" :style="{ width: `${size}px`, height: `${size}px` }">
+    <div v-else class="qr-placeholder" :style="{ width: `${size}px`, height: `${size}px` }">
+      二维码
+    </div>
   </div>
 </template>
 

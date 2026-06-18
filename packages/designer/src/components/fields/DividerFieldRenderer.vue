@@ -1,14 +1,14 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 </script>
 
 <template>
@@ -16,19 +16,19 @@ defineEmits<{
     class="divider-field"
     :class="{ selected }"
     :style="{
-      marginTop: item.props.marginTop + 'px',
-      marginBottom: item.props.marginBottom + 'px',
+      marginTop: `${item.props.marginTop}px`,
+      marginBottom: `${item.props.marginBottom}px`
     }"
     @click="$emit('select')"
   >
     <hr
       :style="{
-        borderTopWidth: item.props.lineWidth + 'px',
+        borderTopWidth: `${item.props.lineWidth}px`,
         borderTopColor: item.props.lineColor,
         borderTopStyle: item.props.lineStyle,
-        margin: 0,
+        margin: 0
       }"
-    />
+    >
   </div>
 </template>
 

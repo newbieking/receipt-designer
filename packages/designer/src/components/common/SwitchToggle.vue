@@ -1,12 +1,12 @@
 <script setup lang="ts">
 defineProps<{
-  label: string
-  modelValue: boolean
-}>()
+  label: string;
+  modelValue: boolean;
+}>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-}>()
+  'update:modelValue': [value: boolean];
+}>();
 </script>
 
 <template>
@@ -56,7 +56,7 @@ const emit = defineEmits<{
   border-radius: 50%;
   background: #fff;
   transition: transform 0.2s;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 .switch.active .thumb {
   transform: translateX(16px);

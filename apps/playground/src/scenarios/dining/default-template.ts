@@ -1,5 +1,5 @@
-﻿import type { LayoutItem } from '@ql/receipt-designer'
-import { getDefaultProps } from '@ql/receipt-designer'
+import type { LayoutItem } from '@ql/receipt-designer';
+import { getDefaultProps } from '@ql/receipt-designer';
 
 export function createDiningDefaultLayout(): LayoutItem[] {
   return [
@@ -14,6 +14,6 @@ export function createDiningDefaultLayout(): LayoutItem[] {
     { id: crypto.randomUUID(), type: 'divider', props: { ...getDefaultProps('divider'), lineStyle: 'dashed' }, visible: true },
     { id: crypto.randomUUID(), type: 'kv', props: { ...getDefaultProps('kv'), label: '支付金额', valueKey: 'totalAmount' }, visible: true },
     { id: crypto.randomUUID(), type: 'maskedKv', props: { ...getDefaultProps('maskedKv'), label: '手机号', valueKey: 'phone', masked: true }, visible: true },
-    { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: '谢谢惠顾，欢迎再来！', fontSize: 12, align: 'center', marginTop: 10 }, visible: true },
-  ]
+    { id: crypto.randomUUID(), type: 'text', props: { ...getDefaultProps('text'), content: '谢谢惠顾，欢迎再来！', fontSize: 12, align: 'center', marginTop: 10 }, visible: true }
+  ];
 }

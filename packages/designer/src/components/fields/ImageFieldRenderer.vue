@@ -1,14 +1,14 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 </script>
 
 <template>
@@ -20,13 +20,13 @@ defineEmits<{
     <img
       v-if="item.props.src"
       :src="item.props.src"
-      :style="{ width: item.props.width + 'px', height: item.props.height + 'px' }"
+      :style="{ width: `${item.props.width}px`, height: `${item.props.height}px` }"
       alt="图片"
-    />
+    >
     <div
       v-else
       class="placeholder"
-      :style="{ width: item.props.width + 'px', height: item.props.height + 'px' }"
+      :style="{ width: `${item.props.width}px`, height: `${item.props.height}px` }"
     >
       🖼️ 图片
     </div>

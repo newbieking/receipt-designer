@@ -1,16 +1,16 @@
-﻿<script setup lang="ts">
-import { useTemplateStore } from '../../store/templateStore'
-import { getScenarioEditorMap } from '../../scenarios'
-import TextPropertyEditor from '../editors/TextPropertyEditor.vue'
-import KvPropertyEditor from '../editors/KvPropertyEditor.vue'
-import MaskedKvPropertyEditor from '../editors/MaskedKvPropertyEditor.vue'
-import DividerPropertyEditor from '../editors/DividerPropertyEditor.vue'
-import ImagePropertyEditor from '../editors/ImagePropertyEditor.vue'
-import QRCodePropertyEditor from '../editors/QRCodePropertyEditor.vue'
-import TablePropertyEditor from '../editors/TablePropertyEditor.vue'
-import KvListPropertyEditor from '../editors/KvListPropertyEditor.vue'
+<script setup lang="ts">
+import { getScenarioEditorMap } from '../../scenarios';
+import { useTemplateStore } from '../../store/templateStore';
+import DividerPropertyEditor from '../editors/DividerPropertyEditor.vue';
+import ImagePropertyEditor from '../editors/ImagePropertyEditor.vue';
+import KvListPropertyEditor from '../editors/KvListPropertyEditor.vue';
+import KvPropertyEditor from '../editors/KvPropertyEditor.vue';
+import MaskedKvPropertyEditor from '../editors/MaskedKvPropertyEditor.vue';
+import QRCodePropertyEditor from '../editors/QRCodePropertyEditor.vue';
+import TablePropertyEditor from '../editors/TablePropertyEditor.vue';
+import TextPropertyEditor from '../editors/TextPropertyEditor.vue';
 
-const store = useTemplateStore()
+const store = useTemplateStore();
 
 const editorMap: Record<string, any> = {
   text: TextPropertyEditor,
@@ -21,24 +21,30 @@ const editorMap: Record<string, any> = {
   qrcode: QRCodePropertyEditor,
   table: TablePropertyEditor,
   kvList: KvListPropertyEditor,
-  ...getScenarioEditorMap(),
-}
+  ...getScenarioEditorMap()
+};
 
 function onFieldUpdate(props: Record<string, any>) {
-  if (!store.selectedField) return
-  store.updateFieldProps(store.selectedField.id, props)
+  if (!store.selectedField) {
+    return;
+  }
+  store.updateFieldProps(store.selectedField.id, props);
 }
 
 function onFieldDelete() {
-  if (!store.selectedField) return
-  store.removeField(store.selectedField.id)
-  store.clearSelection()
+  if (!store.selectedField) {
+    return;
+  }
+  store.removeField(store.selectedField.id);
+  store.clearSelection();
 }
 </script>
 
 <template>
   <div class="property-panel">
-    <h2 class="title">属性面板</h2>
+    <h2 class="title">
+      属性面板
+    </h2>
     <div v-if="store.selectedField" class="properties">
       <component
         :is="editorMap[store.selectedField.type]"
@@ -47,7 +53,9 @@ function onFieldDelete() {
         @delete="onFieldDelete"
       />
     </div>
-    <p v-else class="placeholder">点击预览区中的字段以编辑属性</p>
+    <p v-else class="placeholder">
+      点击预览区中的字段以编辑属性
+    </p>
   </div>
 </template>
 
@@ -63,8 +71,7 @@ function onFieldDelete() {
   color: #333;
 }
 
-
-.placeholder {
+placeholder {
   color: #999;
   font-size: 14px;
 }

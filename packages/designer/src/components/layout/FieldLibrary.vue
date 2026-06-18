@@ -1,65 +1,71 @@
-﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { getScenarioFieldGroups } from '../../scenarios'
-import type { BusinessFieldDef } from '../../typings/scenario'
-import { useTemplateStore } from '../../store/templateStore'
-import { useDragAndDrop } from '../../composables/useDragAndDrop'
+<script setup lang="ts">
+import type { BusinessFieldDef } from '../../typings/scenario';
+import { computed, ref } from 'vue';
+import { useDragAndDrop } from '../../composables/useDragAndDrop';
+import { getScenarioFieldGroups } from '../../scenarios';
+import { useTemplateStore } from '../../store/templateStore';
 
-const store = useTemplateStore()
-const { startLibraryDrag } = useDragAndDrop()
-const businessGroups = getScenarioFieldGroups()
+const store = useTemplateStore();
+const { startLibraryDrag } = useDragAndDrop();
+const businessGroups = getScenarioFieldGroups();
 
-const searchQuery = ref('')
-const collapsedGroups = ref<Set<string>>(new Set())
+const searchQuery = ref('');
+const collapsedGroups = ref<Set<string>>(new Set());
 
 const filteredGroups = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase()
-  if (!q) return businessGroups
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) {
+    return businessGroups;
+  }
   return businessGroups
-    .map((g) => ({
+    .map(g => ({
       ...g,
       fields: g.fields.filter(
-        (f) => f.label.toLowerCase().includes(q) || f.type.toLowerCase().includes(q),
-      ),
+        f => f.label.toLowerCase().includes(q) || f.type.toLowerCase().includes(q)
+      )
     }))
-    .filter((g) => g.fields.length > 0)
-})
+    .filter(g => g.fields.length > 0);
+});
 
 function toggleGroup(label: string) {
   if (collapsedGroups.value.has(label)) {
-    collapsedGroups.value.delete(label)
+    collapsedGroups.value.delete(label);
   } else {
-    collapsedGroups.value.add(label)
+    collapsedGroups.value.add(label);
   }
 }
 
 function isGroupCollapsed(label: string) {
-  return collapsedGroups.value.has(label)
+  return collapsedGroups.value.has(label);
 }
 
 function onDragStart(event: DragEvent, field: BusinessFieldDef) {
-  if (!event.dataTransfer) return
-  event.dataTransfer.setData('application/field-type', field.type)
-  event.dataTransfer.setData('application/business-props', JSON.stringify(field.defaultProps))
-  startLibraryDrag(field.type, event)
-  store.clearSelection()
+  if (!event.dataTransfer) {
+    return;
+  }
+  event.dataTransfer.setData('application/field-type', field.type);
+  event.dataTransfer.setData('application/business-props', JSON.stringify(field.defaultProps));
+  startLibraryDrag(field.type, event);
+  store.clearSelection();
 }
 
 function onDoubleClick(field: BusinessFieldDef) {
-  store.addBusinessField(field.type, field.defaultProps)
+  store.addBusinessField(field.type, field.defaultProps);
 }
 </script>
 
 <template>
   <div class="field-library">
-    <h2 class="title">字段库</h2>
+    <h2 class="title">
+      字段库
+    </h2>
     <div class="search-box">
       <input
         v-model="searchQuery"
         type="text"
         class="search-input"
         placeholder="搜索字段..."
-      />
+      >
     </div>
     <div v-for="group in filteredGroups" :key="group.label" class="field-group">
       <h3 class="group-label" @click="toggleGroup(group.label)">

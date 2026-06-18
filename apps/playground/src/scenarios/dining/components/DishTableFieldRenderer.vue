@@ -1,20 +1,20 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '@ql/receipt-designer'
-import { defaultMockItems } from '../mock-data'
+<script setup lang="ts">
+import type { LayoutItem } from '@ql/receipt-designer';
+import { defaultMockItems } from '../mock-data';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 
 interface TableColumn {
-  key: string
-  label: string
-  visible: boolean
+  key: string;
+  label: string;
+  visible: boolean;
 }
 
 const defaultColumns: TableColumn[] = [
@@ -23,14 +23,14 @@ const defaultColumns: TableColumn[] = [
   { key: 'quantity', label: '数量', visible: true },
   { key: 'subtotal', label: '小计', visible: true },
   { key: 'discountPrice', label: '优惠价', visible: true },
-  { key: 'memberPrice', label: '会员价', visible: true },
-]
+  { key: 'memberPrice', label: '会员价', visible: true }
+];
 
 function getVisibleColumns(item: LayoutItem): TableColumn[] {
   const cols = Array.isArray(item.props.columns) && item.props.columns.length > 0
     ? item.props.columns
-    : defaultColumns
-  return cols.filter((c: TableColumn) => c.visible !== false)
+    : defaultColumns;
+  return cols.filter((c: TableColumn) => c.visible !== false);
 }
 </script>
 
@@ -43,7 +43,7 @@ function getVisibleColumns(item: LayoutItem): TableColumn[] {
     <table>
       <thead v-if="item.props.showHeader !== false">
         <tr>
-          <th v-for="col in getVisibleColumns(item)" :key="col.key" :class="'col-' + col.key">
+          <th v-for="col in getVisibleColumns(item)" :key="col.key" :class="`col-${col.key}`">
             {{ col.label }}
           </th>
         </tr>
@@ -53,7 +53,7 @@ function getVisibleColumns(item: LayoutItem): TableColumn[] {
           <td
             v-for="col in getVisibleColumns(item)"
             :key="col.key"
-            :class="['col-' + col.key, { 'extra-indent': col.key === 'name' && row.isExtra }]"
+            :class="[`col-${col.key}`, { 'extra-indent': col.key === 'name' && row.isExtra }]"
           >
             {{ typeof row[col.key as keyof typeof row] === 'number' ? (row[col.key as keyof typeof row] as number).toFixed(2) : row[col.key as keyof typeof row] }}
           </td>

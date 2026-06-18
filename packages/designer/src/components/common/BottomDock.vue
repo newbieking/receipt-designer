@@ -1,55 +1,59 @@
-﻿<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useTemplateStore } from '../../store/templateStore'
-import { serializeTemplate } from '../../typings'
-import PrinterSelector from '../print/PrinterSelector.vue'
-import PaperSettings from '../print/PaperSettings.vue'
-import PrintActions from '../print/PrintActions.vue'
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useTemplateStore } from '../../store/templateStore';
+import { serializeTemplate } from '../../typings';
+import PaperSettings from '../print/PaperSettings.vue';
+import PrintActions from '../print/PrintActions.vue';
+import PrinterSelector from '../print/PrinterSelector.vue';
 
-const props = defineProps<{
-  expanded: boolean
-}>()
+defineProps<{
+  expanded: boolean;
+}>();
 
 const emit = defineEmits<{
-  toggle: []
-  save: [payload: Record<string, any>]
-}>()
+  toggle: [];
+  save: [payload: Record<string, any>];
+}>();
 
-const store = useTemplateStore()
-const showSaveDialog = ref(false)
+const store = useTemplateStore();
+const showSaveDialog = ref(false);
 
-const printSettings = computed(() => store.printSettings)
+const printSettings = computed(() => store.printSettings);
 
 const savePayload = computed(() => {
-  const t = store.activeTemplate
-  if (!t) return null
-  return serializeTemplate(t)
-})
+  const t = store.activeTemplate;
+  if (!t) {
+    return null;
+  }
+  return serializeTemplate(t);
+});
 
 function openSave() {
-  showSaveDialog.value = true
+  showSaveDialog.value = true;
 }
 
 function closeSave() {
-  showSaveDialog.value = false
+  showSaveDialog.value = false;
 }
 
 function handleSave() {
-  if (!savePayload.value) return
-  emit('save', savePayload.value)
-  showSaveDialog.value = false
+  if (!savePayload.value) {
+    return;
+  }
+  emit('save', savePayload.value);
+  showSaveDialog.value = false;
 }
 
 function onUpdate(settings: Record<string, any>) {
-  store.updatePrintSettings(settings)
+  store.updatePrintSettings(settings);
 }
 
 function onUpdatePrinter(name: string) {
-  store.updatePrintSettings({ printerName: name })
+  store.updatePrintSettings({ printerName: name });
 }
 
 function onUpdateRemote(value: boolean) {
-  store.updatePrintSettings({ remotePreview: value })
+  store.updatePrintSettings({ remotePreview: value });
 }
 </script>
 
@@ -58,9 +62,9 @@ function onUpdateRemote(value: boolean) {
     <transition name="slide-up">
       <div v-if="expanded" class="dock-drawer">
         <div class="drawer-content">
-          <PrinterSelector :model-value="printSettings.printerName" @update:model-value="onUpdatePrinter" />
-          <PaperSettings :settings="printSettings" @update="onUpdate" />
-          <PrintActions
+          <printer-selector :model-value="printSettings.printerName" @update:model-value="onUpdatePrinter" />
+          <paper-settings :settings="printSettings" @update="onUpdate" />
+          <print-actions
             :layout="store.activeLayout"
             :print-settings="printSettings"
             @update-remote="onUpdateRemote"
@@ -74,15 +78,23 @@ function onUpdateRemote(value: boolean) {
         <div class="save-dialog">
           <div class="save-header">
             <h3>保存模板</h3>
-            <button class="btn-close" @click="closeSave">✕</button>
+            <button class="btn-close" @click="closeSave">
+              ✕
+            </button>
           </div>
           <div class="save-body">
-            <p class="save-hint">以下为将上传至后端的主要参数：</p>
+            <p class="save-hint">
+              以下为将上传至后端的主要参数：
+            </p>
             <pre class="save-json">{{ JSON.stringify(savePayload, null, 2) }}</pre>
           </div>
           <div class="save-footer">
-            <button class="btn-cancel" @click="closeSave">取消</button>
-            <button class="btn-confirm" @click="handleSave">确认保存</button>
+            <button class="btn-cancel" @click="closeSave">
+              取消
+            </button>
+            <button class="btn-confirm" @click="handleSave">
+              确认保存
+            </button>
           </div>
         </div>
       </div>
@@ -90,7 +102,9 @@ function onUpdateRemote(value: boolean) {
 
     <div class="dock-bar">
       <div class="dock-spacer" />
-      <button class="dock-btn save-btn" @click="openSave">💾 保存模板</button>
+      <button class="dock-btn save-btn" @click="openSave">
+        💾 保存模板
+      </button>
       <button class="dock-btn" :class="{ active: expanded }" @click="emit('toggle')">
         🖨️ 打印设置
       </button>
@@ -147,7 +161,7 @@ function onUpdateRemote(value: boolean) {
   right: 0;
   background: #fff;
   border-top: 1px solid #e0e0e0;
-  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 -2px 12px rgba(0, 0 0, 0, 0.08);
   max-height: 60vh;
   overflow-y: auto;
 }
@@ -163,7 +177,9 @@ function onUpdateRemote(value: boolean) {
 
 .slide-up-enter-active,
 .slide-up-leave-active {
-  transition: transform 0.25s ease, opacity 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
 }
 .slide-up-enter-from,
 .slide-up-leave-to {

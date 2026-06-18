@@ -1,70 +1,75 @@
-﻿import { provide, inject, type Component } from 'vue'
-import type { ScenarioProvider, ScenarioFieldRegistration, BusinessFieldGroup } from '../typings/scenario'
-import type { LayoutItem, FieldValueData } from '../typings'
+import type { Component } from 'vue';
+import type { FieldValueData, LayoutItem } from '../typings';
+import type { BusinessFieldGroup, ScenarioFieldRegistration, ScenarioProvider } from '../typings/scenario';
+import { inject, provide } from 'vue';
 
-export const SCENARIO_KEY = Symbol('scenario')
+export const SCENARIO_KEY = Symbol('scenario');
 
 // Module-level singleton for use outside Vue component context (utils, print, etc.)
-let activeScenario: ScenarioProvider | null = null
+let activeScenario: ScenarioProvider | null = null;
 
 export function registerScenario(scenario: ScenarioProvider): void {
-  activeScenario = scenario
+  activeScenario = scenario;
 }
 
 export function getActiveScenario(): ScenarioProvider | null {
-  return activeScenario
+  return activeScenario;
 }
 
 // Vue provide/inject for component tree
 export function provideScenario(scenario: ScenarioProvider): void {
-  activeScenario = scenario
-  provide(SCENARIO_KEY, scenario)
+  activeScenario = scenario;
+  provide(SCENARIO_KEY, scenario);
 }
 
 export function useScenario(): ScenarioProvider {
-  const scenario = inject<ScenarioProvider>(SCENARIO_KEY)
+  const scenario = inject<ScenarioProvider>(SCENARIO_KEY);
   if (!scenario) {
-    throw new Error('No ScenarioProvider found. Ensure provideScenario() is called in a parent component.')
+    throw new Error('No ScenarioProvider found. Ensure provideScenario() is called in a parent component.');
   }
-  return scenario
+  return scenario;
 }
 
 export function useScenarioOptional(): ScenarioProvider | undefined {
-  return inject<ScenarioProvider>(SCENARIO_KEY)
+  return inject<ScenarioProvider>(SCENARIO_KEY);
 }
 
 // Aggregated helpers
 export function getScenarioFieldTypes(): ScenarioFieldRegistration[] {
-  return useScenario().fieldTypes
+  return useScenario().fieldTypes;
 }
 
 export function getScenarioFieldGroups(): BusinessFieldGroup[] {
-  return useScenario().businessFieldGroups
+  return useScenario().businessFieldGroups;
 }
 
 export function getScenarioMockDataSources(): Record<string, string> {
-  return useScenario().mockDataSources
+  return useScenario().mockDataSources;
 }
 
 export function getScenarioMockItems(): any[] {
-  return useScenario().defaultMockItems
+  return useScenario().defaultMockItems;
 }
 
 export function getScenarioRendererMap(): Record<string, Component> {
-  return useScenario().rendererMap
+  return useScenario().rendererMap;
 }
 
 export function getScenarioEditorMap(): Record<string, Component> {
-  return useScenario().editorMap
+  return useScenario().editorMap;
 }
 
 export function createScenarioDefaultLayout(): LayoutItem[] {
-  return useScenario().createDefaultLayout()
+  return useScenario().createDefaultLayout();
 }
 
 // Value resolution using active scenario
 export function resolveFieldValue(valueKey: string, data?: FieldValueData): string {
-  if (data && data[valueKey] !== undefined) return String(data[valueKey])
-  if (activeScenario && activeScenario.mockDataSources[valueKey]) return activeScenario.mockDataSources[valueKey]
-  return valueKey || '***'
+  if (data && data[valueKey] !== undefined) {
+    return String(data[valueKey]);
+  }
+  if (activeScenario && activeScenario.mockDataSources[valueKey]) {
+    return activeScenario.mockDataSources[valueKey];
+  }
+  return valueKey || '***';
 }

@@ -1,15 +1,15 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
-import { resolveFieldValue } from '../../utils/fieldRegistry'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
+import { resolveFieldValue } from '../../utils/fieldRegistry';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 </script>
 
 <template>
@@ -17,14 +17,14 @@ defineEmits<{
     class="kv-field"
     :class="{ selected }"
     :style="{
-      fontSize: item.props.fontSize + 'px',
+      fontSize: `${item.props.fontSize}px`,
       color: item.props.inverseColor ? '#ffffff' : item.props.color,
       backgroundColor: item.props.inverseColor ? item.props.color : 'transparent',
       textAlign: item.props.align,
       fontWeight: item.props.bold ? 'bold' : 'normal',
-      marginTop: item.props.marginTop + 'px',
-      marginBottom: item.props.marginBottom + 'px',
-      padding: item.props.inverseColor ? '2px 4px' : '0',
+      marginTop: `${item.props.marginTop}px`,
+      marginBottom: `${item.props.marginBottom}px`,
+      padding: item.props.inverseColor ? '2px 4px' : '0'
     }"
     @click="$emit('select')"
   >

@@ -1,43 +1,47 @@
-﻿<script setup lang="ts">
-import { ref } from 'vue'
-import { useTemplateStore } from '../../store/templateStore'
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useTemplateStore } from '../../store/templateStore';
 
-const store = useTemplateStore()
-const editingId = ref<string | null>(null)
-const editingName = ref('')
+const store = useTemplateStore();
+const editingId = ref<string | null>(null);
+const editingName = ref('');
 
 function createNew() {
-  store.createTemplate()
+  store.createTemplate();
 }
 
 function startRename(id: string, currentName: string) {
-  editingId.value = id
-  editingName.value = currentName
+  editingId.value = id;
+  editingName.value = currentName;
 }
 
 function confirmRename() {
   if (editingId.value && editingName.value.trim()) {
-    store.renameTemplate(editingId.value, editingName.value.trim())
+    store.renameTemplate(editingId.value, editingName.value.trim());
   }
-  editingId.value = null
-  editingName.value = ''
+  editingId.value = null;
+  editingName.value = '';
 }
 
 function cancelRename() {
-  editingId.value = null
-  editingName.value = ''
+  editingId.value = null;
+  editingName.value = '';
 }
 
 function remove(id: string) {
-  store.deleteTemplate(id)
+  store.deleteTemplate(id);
 }
 </script>
 
 <template>
   <div class="template-selector">
     <div class="header">
-      <h3 class="title">模板</h3>
-      <button class="btn-add" @click="createNew" title="新建模板">+</button>
+      <h3 class="title">
+        模板
+      </h3>
+      <button class="btn-add" title="新建模板" @click="createNew">
+        +
+      </button>
     </div>
     <div class="template-list">
       <div
@@ -54,17 +58,23 @@ function remove(id: string) {
             @keyup.enter="confirmRename"
             @keyup.escape="cancelRename"
             @blur="confirmRename"
-          />
+          >
         </template>
         <template v-else>
           <span class="template-name">{{ template.name }}</span>
           <div class="template-actions">
-            <button class="btn-icon" @click.stop="startRename(template.id, template.name)" title="重命名">✏️</button>
-            <button class="btn-icon" @click.stop="remove(template.id)" title="删除">🗑️</button>
+            <button class="btn-icon" title="重命名" @click.stop="startRename(template.id, template.name)">
+              ✏️
+            </button>
+            <button class="btn-icon" title="删除" @click.stop="remove(template.id)">
+              🗑️
+            </button>
           </div>
         </template>
       </div>
-      <p v-if="store.templates.length === 0" class="empty">暂无模板，点击 + 创建</p>
+      <p v-if="store.templates.length === 0" class="empty">
+        暂无模板，点击 + 创建
+      </p>
     </div>
   </div>
 </template>

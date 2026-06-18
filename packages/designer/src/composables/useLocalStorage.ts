@@ -1,26 +1,26 @@
-﻿import type { StorageData } from '../typings'
+import type { StorageData } from '../typings';
 
-const STORAGE_KEY = 'receipt-designer-data'
-const CURRENT_VERSION = 1
+const STORAGE_KEY = 'receipt-designer-data';
+const CURRENT_VERSION = 1;
 
 export function loadFromStorage(): StorageData {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return createEmptyStorage()
+      return createEmptyStorage();
     }
-    const data = JSON.parse(raw) as StorageData
-    return migrateStorage(data)
+    const data = JSON.parse(raw) as StorageData;
+    return migrateStorage(data);
   } catch {
-    return createEmptyStorage()
+    return createEmptyStorage();
   }
 }
 
 export function saveToStorage(data: StorageData): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (e) {
-    console.error('Failed to save to localStorage:', e)
+    console.error('Failed to save to localStorage:', e);
   }
 }
 
@@ -28,16 +28,16 @@ function createEmptyStorage(): StorageData {
   return {
     version: CURRENT_VERSION,
     templates: [],
-    activeTemplateId: null,
-  }
+    activeTemplateId: null
+  };
 }
 
 function migrateStorage(data: StorageData): StorageData {
   if (!data.version || data.version < CURRENT_VERSION) {
-    data.version = CURRENT_VERSION
+    data.version = CURRENT_VERSION;
   }
   if (!Array.isArray(data.templates)) {
-    data.templates = []
+    data.templates = [];
   }
-  return data
+  return data;
 }

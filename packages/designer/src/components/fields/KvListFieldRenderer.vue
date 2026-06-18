@@ -1,15 +1,15 @@
-﻿<script setup lang="ts">
-import type { LayoutItem } from '../../typings'
-import { resolveFieldValue } from '../../utils/fieldRegistry'
+<script setup lang="ts">
+import type { LayoutItem } from '../../typings';
+import { resolveFieldValue } from '../../utils/fieldRegistry';
 
 defineProps<{
-  item: LayoutItem
-  selected: boolean
-}>()
+  item: LayoutItem;
+  selected: boolean;
+}>();
 
 defineEmits<{
-  select: []
-}>()
+  select: [];
+}>();
 </script>
 
 <template>

@@ -49,7 +49,7 @@
 
 ## 2. 数据库表设计
 
-### 2.1 打印模板表 `print_template`
+### 2.1 打印模板表 `seller_print_template`
 
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
@@ -80,12 +80,12 @@
 - `idx_source` (source_template_id) — 重置时查找来源模板
 - `idx_module` (module, status) — 按模块查询
 
-### 2.2 打印机绑定表 `print_template_printer_binding`
+### 2.2 打印机绑定表 `seller_print_template_printer_binding`
 
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
 | id | BIGINT | PK | AUTO_INCREMENT | 主键 |
-| template_id | BIGINT | Y | | 关联 print_template.id |
+| template_id | BIGINT | Y | | 关联 seller_print_template.id |
 | seller_id | BIGINT | Y | | 租户标识 |
 | mac_address | VARCHAR(50) | Y | | 设备 MAC 地址 |
 | printer_name | VARCHAR(200) | N | | 打印机名称 |
@@ -102,12 +102,12 @@
 - `idx_template_id` (template_id) — 按模板查询所有绑定
 - `idx_seller_mac` (seller_id, mac_address) — 按 MAC 查询绑定
 
-### 2.3 模板布局项表 `print_template_layout`
+### 2.3 模板布局项表 `seller_print_template_layout`
 
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
 | id | BIGINT | PK | AUTO_INCREMENT | 主键 |
-| template_id | BIGINT | Y | | 关联 print_template.id |
+| template_id | BIGINT | Y | | 关联 seller_print_template.id |
 | field_id | VARCHAR(50) | Y | | 字段唯一 ID (UUID) |
 | field_type | VARCHAR(30) | Y | | 字段类型 |
 | field_props | JSON | Y | | 字段属性 (完整 JSON) |
@@ -124,13 +124,13 @@
 ### 2.4 ER 关系
 
 ```
-print_template 1 ──── N print_template_printer_binding
-     (template_id → print_template.id)
+seller_print_template 1 ──── N seller_print_template_printer_binding
+     (template_id → seller_print_template.id)
 
-print_template 1 ──── N print_template_layout
-     (template_id → print_template.id)
+seller_print_template 1 ──── N seller_print_template_layout
+     (template_id → seller_print_template.id)
 
-print_template (source_template_id → print_template.id)  -- 自引用，租户模板→预设模板
+seller_print_template (source_template_id → seller_print_template.id)  -- 自引用，租户模板→预设模板
 ```
 
 ---
@@ -320,7 +320,7 @@ POST /print/template/delete/{id}
 
 **逻辑:**
 - 仅允许删除自有模板（`seller_id` 匹配），不允许删除系统预设
-- 级联删除布局 (`print_template_layout`) 和绑定 (`print_template_printer_binding`)
+- 级联删除布局 (`seller_print_template_layout`) 和绑定 (`seller_print_template_printer_binding`)
 
 **响应:**
 ```json
