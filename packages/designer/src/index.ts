@@ -79,7 +79,3 @@ export type { LodopPrinter, PaperConfig } from './adapters/clodop'
 
 // ── 主题适配 ──────────────────────────────────────────
 export { COLOR_MAP, themeColor } from './adapters/theme'
-
-// ── 初始化 ────────────────────────────────────────────
-export { setupDesigner } from './setup'
-export type { DesignerSetupOptions } from './setup'

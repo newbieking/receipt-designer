@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { ref, provide, type App } from 'vue'
+import { ref, provide } from 'vue'
 import FieldLibrary from './FieldLibrary.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import PropertyPanel from './PropertyPanel.vue'
@@ -13,14 +13,11 @@ import type { ScenarioProvider } from '../../typings/scenario'
 import type { PrintTemplate } from '../../typings'
 
 const props = withDefaults(defineProps<{
-  /** 宿主 Pinia 实例（如已安装可不传） */
-  pinia?: App['config']['globalProperties']['$pinia']
   /** 业务场景提供者 */
   scenario?: ScenarioProvider
   /** 宿主 LODOP 对象（如已加载可不传） */
   lodop?: any
 }>(), {
-  pinia: undefined,
   scenario: undefined,
   lodop: undefined,
 })

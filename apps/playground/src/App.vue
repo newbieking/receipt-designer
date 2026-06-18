@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { DesignerLayout } from '@ql/receipt-designer'
+import { diningScenario } from './scenarios/dining/index'
 </script>
 
 <template>
-  <DesignerLayout />
+  <DesignerLayout :scenario="diningScenario" />
 </template>
 
 <style>
