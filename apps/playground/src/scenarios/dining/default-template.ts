@@ -1,5 +1,5 @@
-﻿import type { LayoutItem } from '../../types'
-import { getDefaultProps } from '../../utils/fieldRegistry'
+﻿import type { LayoutItem } from '@ql/receipt-designer'
+import { getDefaultProps } from '@ql/receipt-designer'
 
 export function createDiningDefaultLayout(): LayoutItem[] {
   return [

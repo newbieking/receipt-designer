@@ -1,5 +1,5 @@
-﻿import type { ScenarioFieldRegistration } from '../../types/scenario'
-import type { FieldValueData } from '../../types'
+﻿import type { ScenarioFieldRegistration } from '@ql/receipt-designer'
+import type { FieldValueData } from '@ql/receipt-designer'
 import { defaultMockItems } from './mock-data'
 
 function escapeHTML(str: string): string {

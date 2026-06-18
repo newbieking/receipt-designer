@@ -1,4 +1,4 @@
-﻿import type { ScenarioProvider } from '../../types/scenario'
+﻿import type { ScenarioProvider } from '@ql/receipt-designer'
 import { dishTableFieldType } from './field-types'
 import { getBusinessFieldGroups } from './business-fields'
 import { defaultMockItems, mockDataSources } from './mock-data'

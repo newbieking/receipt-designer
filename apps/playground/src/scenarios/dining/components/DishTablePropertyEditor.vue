@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem } from '../../../types'
+import type { LayoutItem } from '@ql/receipt-designer'
 
 const props = defineProps<{
   item: LayoutItem

@@ -52,7 +52,7 @@ export {
 } from './typings'
 
 // ── 场景系统 ──────────────────────────────────────────
-export type { ScenarioProvider, BusinessFieldDef, BusinessFieldGroup } from './typings/scenario'
+export type { ScenarioProvider, ScenarioFieldRegistration, BusinessFieldDef, BusinessFieldGroup } from './typings/scenario'
 export { registerScenario, provideScenario, useScenario, resolveFieldValue, SCENARIO_KEY } from './scenarios'
 
 // ── 字段注册 ──────────────────────────────────────────
