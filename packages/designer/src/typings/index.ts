@@ -22,15 +22,30 @@ export interface LayoutRow {
 
 export type PaperType = 'receipt' | 'standard'
 
-// ── 统一打印模板模型 ──────────────────────────────────
+// ── 打印机绑定 ────────────────────────────────────────
 
 /**
- * PrintTemplate — 统一数据模型
+ * PrinterBinding — 单个 MAC 地址的打印机配置
+ * 存储于 print_template_printer_binding 表
+ */
+export interface PrinterBinding {
+  id: string
+  templateId: string
+  macAddress: string
+  printerName: string
+  copies: number
+  offsetTop: number
+  offsetLeft: number
+  remotePreview: boolean
+}
+
+// ── 打印模板模型 ──────────────────────────────────────
+
+/**
+ * PrintTemplate — 模板数据模型
  *
- * 同时用于:
- * - 设计器内部状态 (templateStore)
- * - 后端 API 交互 (CRUD)
- * - 数据库存储 (print_template + print_template_layout)
+ * 对应数据库: print_template + print_template_layout
+ * 打印机配置独立存储于 print_template_printer_binding（通过 bindings 字段内联）
  */
 export interface PrintTemplate {
   id: string
@@ -39,64 +54,67 @@ export interface PrintTemplate {
   module: string
   layout: LayoutItem[]
 
-  // 纸张/打印设置
+  // 纸张设置（属于模板，不属于 binding）
   paperType: PaperType
   paperWidth: number
   paperHeight: number
   lodopName: string
   orientation: 1 | 2 | 3
-  offsetTop: number
-  offsetLeft: number
-  printerName: string
-  copies: number
-  remotePreview: boolean
 
   // 模板分类
   category: string       // 大类: pos, accom
   subCategory: string    // 子类: receipt, kitchen, label, checkout 等
 
   // 多租户 & 模板管理
-  sellerId: string       // 租户标识
-  isDefault: boolean     // 是否系统预设（默认模板）
-  sourceTemplateId: string // 引用的原始默认模板 ID（租户编辑默认模板时记录来源，用于重置）
+  sellerId: string
+  isDefault: boolean
+  sourceTemplateId: string
+
+  // 打印机绑定（按 MAC 独立配置）
+  bindings: PrinterBinding[]
 
   // 元数据
   remark: string
-  macAddress: string
   version: number
   createdAt: string
   updatedAt: string
 }
 
 /**
- * PrintSettings — 组件 props 用的子集类型
- * 从 PrintTemplate 中提取打印相关字段
+ * PrintSettings — 打印/预览用的合并配置
+ * 纸张设置来自模板，打印机配置来自当前激活的 binding
  */
-export type PrintSettings = Pick<PrintTemplate,
-  | 'printerName'
-  | 'paperType'
-  | 'paperWidth'
-  | 'paperHeight'
-  | 'lodopName'
-  | 'orientation'
-  | 'offsetTop'
-  | 'offsetLeft'
-  | 'copies'
-  | 'remotePreview'
->
+export interface PrintSettings {
+  // 来自模板
+  paperType: PaperType
+  paperWidth: number
+  paperHeight: number
+  lodopName: string
+  orientation: 1 | 2 | 3
+  // 来自 binding
+  printerName: string
+  copies: number
+  offsetTop: number
+  offsetLeft: number
+  remotePreview: boolean
+}
 
-export function extractPrintSettings(t: PrintTemplate): PrintSettings {
+/**
+ * 从模板 + 活跃 binding 提取 PrintSettings
+ * binding 可选，无 binding 时使用默认值
+ */
+export function extractPrintSettings(t: PrintTemplate, binding?: PrinterBinding): PrintSettings {
   return {
-    printerName: t.printerName,
     paperType: t.paperType,
     paperWidth: t.paperWidth,
     paperHeight: t.paperHeight,
     lodopName: t.lodopName,
     orientation: t.orientation,
-    offsetTop: t.offsetTop,
-    offsetLeft: t.offsetLeft,
-    copies: t.copies,
-    remotePreview: t.remotePreview,
+    printerName: binding?.printerName ?? '',
+    copies: binding?.copies ?? 1,
+    offsetTop: binding?.offsetTop ?? 0,
+    offsetLeft: binding?.offsetLeft ?? 0,
+    remotePreview: binding?.remotePreview ?? false,
   }
 }
 
@@ -120,14 +138,18 @@ export function createDefaultPrintTemplate(): PrintTemplate {
     templateCode: '',
     module: '',
     layout: [],
-    ...defaultPrintSettings,
+    paperType: 'receipt',
+    paperWidth: 80,
+    paperHeight: 200,
+    lodopName: '',
+    orientation: 1,
     category: '',
     subCategory: '',
     sellerId: '',
     isDefault: false,
     sourceTemplateId: '',
+    bindings: [],
     remark: '',
-    macAddress: '',
     version: 1,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -151,17 +173,12 @@ export function serializeTemplate(t: PrintTemplate): Record<string, any> {
     paperHeight: t.paperHeight,
     paperType: t.paperType,
     orientation: t.orientation,
-    offsetTop: t.offsetTop,
-    offsetLeft: t.offsetLeft,
-    printerName: t.printerName,
-    copies: t.copies,
     category: t.category,
     subCategory: t.subCategory,
     sellerId: t.sellerId,
     isDefault: t.isDefault,
     sourceTemplateId: t.sourceTemplateId || null,
     remark: t.remark,
-    macAddress: t.macAddress,
     layout: t.layout.map((item, i) => ({
       fieldId: item.id,
       fieldType: item.type,
@@ -171,6 +188,22 @@ export function serializeTemplate(t: PrintTemplate): Record<string, any> {
       widthRatio: item.widthRatio ?? null,
       sortOrder: i,
     })),
+  }
+}
+
+/**
+ * 序列化打印机绑定 → API 格式
+ */
+export function serializeBinding(b: PrinterBinding): Record<string, any> {
+  return {
+    id: Number(b.id) || null,
+    templateId: Number(b.templateId) || null,
+    macAddress: b.macAddress,
+    printerName: b.printerName,
+    copies: b.copies,
+    offsetTop: b.offsetTop,
+    offsetLeft: b.offsetLeft,
+    remotePreview: b.remotePreview,
   }
 }
 
@@ -187,6 +220,17 @@ export function deserializeTemplate(json: any): PrintTemplate {
     widthRatio: li.widthRatio || undefined,
   }))
 
+  const bindings: PrinterBinding[] = (json.bindings || []).map((b: any) => ({
+    id: String(b.id ?? crypto.randomUUID()),
+    templateId: String(json.id ?? ''),
+    macAddress: b.macAddress || '',
+    printerName: b.printerName || '',
+    copies: b.copies ?? 1,
+    offsetTop: b.offsetTop ?? 0,
+    offsetLeft: b.offsetLeft ?? 0,
+    remotePreview: b.remotePreview ?? false,
+  }))
+
   return {
     id: String(json.id ?? crypto.randomUUID()),
     name: json.templateName || json.template || '',
@@ -198,21 +242,32 @@ export function deserializeTemplate(json: any): PrintTemplate {
     paperHeight: json.paperHeight || 0,
     lodopName: json.lodopName || '',
     orientation: json.orientation || 3,
-    offsetTop: json.offsetTop ?? json.top ?? 0,
-    offsetLeft: json.offsetLeft ?? json.left ?? 0,
-    printerName: json.printerName || '',
-    copies: json.copies ?? json.printNum ?? 1,
-    remotePreview: json.remotePreview ?? json.boolPreview ?? false,
     category: json.category || '',
     subCategory: json.subCategory || '',
     sellerId: json.sellerId ?? json.seller_id ?? '',
     isDefault: json.isDefault ?? json.is_default ?? false,
     sourceTemplateId: json.sourceTemplateId ?? json.source_template_id ?? '',
+    bindings,
     remark: json.remark || '',
-    macAddress: json.macAddress || '',
     version: json.version || 1,
     createdAt: json.createdAt || new Date().toISOString(),
     updatedAt: json.updatedAt || new Date().toISOString(),
+  }
+}
+
+/**
+ * 反序列化打印机绑定
+ */
+export function deserializeBinding(json: any): PrinterBinding {
+  return {
+    id: String(json.id ?? crypto.randomUUID()),
+    templateId: String(json.templateId ?? json.template_id ?? ''),
+    macAddress: json.macAddress || json.mac_address || '',
+    printerName: json.printerName || json.printer_name || '',
+    copies: json.copies ?? 1,
+    offsetTop: json.offsetTop ?? json.offset_top ?? 0,
+    offsetLeft: json.offsetLeft ?? json.offset_left ?? 0,
+    remotePreview: json.remotePreview ?? json.remote_preview ?? false,
   }
 }
 

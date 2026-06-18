@@ -1,6 +1,6 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { PrintTemplate, LayoutItem, PrintSettings } from '../typings'
+import type { PrintTemplate, LayoutItem, PrintSettings, PrinterBinding } from '../typings'
 import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings, deserializeTemplate } from '../typings'
 import { loadFromStorage, saveToStorage } from '../composables/useLocalStorage'
 import { getDefaultProps } from '../utils/fieldRegistry'
@@ -13,6 +13,7 @@ export const useTemplateStore = defineStore('template', () => {
   const activeTemplateId = ref<string | null>(storage.activeTemplateId)
   const selectedFieldId = ref<string | null>(null)
   const stagedItem = ref<{ item: LayoutItem; index: number; originalRowId: string | undefined; originalWidthRatio: number | undefined } | null>(null)
+  const activeMacAddress = ref<string>('')
 
   // Auto-create default template on first load
   if (templates.value.length === 0) {
@@ -29,8 +30,15 @@ export const useTemplateStore = defineStore('template', () => {
   const activeLayout = computed(() => activeTemplate.value?.layout ?? [])
 
   /** 派生 PrintSettings 供组件 props 使用 */
+  const activeBinding = computed<PrinterBinding | undefined>(() => {
+    if (!activeTemplate.value || !activeMacAddress.value) return undefined
+    return activeTemplate.value.bindings.find((b) => b.macAddress === activeMacAddress.value)
+  })
+
   const printSettings = computed<PrintSettings>(() =>
-    activeTemplate.value ? extractPrintSettings(activeTemplate.value) : { ...defaultPrintSettings },
+    activeTemplate.value
+      ? extractPrintSettings(activeTemplate.value, activeBinding.value)
+      : { ...defaultPrintSettings },
   )
 
   const selectedField = computed((): LayoutItem | null => {
@@ -234,18 +242,53 @@ export const useTemplateStore = defineStore('template', () => {
   function updatePrintSettings(settings: Partial<PrintSettings>) {
     if (!activeTemplate.value) return
     const t = activeTemplate.value
-    if (settings.printerName !== undefined) t.printerName = settings.printerName
+    // 纸张设置 → 模板
     if (settings.paperType !== undefined) t.paperType = settings.paperType
     if (settings.paperWidth !== undefined) t.paperWidth = settings.paperWidth
     if (settings.paperHeight !== undefined) t.paperHeight = settings.paperHeight
     if (settings.lodopName !== undefined) t.lodopName = settings.lodopName
     if (settings.orientation !== undefined) t.orientation = settings.orientation
-    if (settings.offsetTop !== undefined) t.offsetTop = settings.offsetTop
-    if (settings.offsetLeft !== undefined) t.offsetLeft = settings.offsetLeft
-    if (settings.copies !== undefined) t.copies = settings.copies
-    if (settings.remotePreview !== undefined) t.remotePreview = settings.remotePreview
+    // 打印机设置 → 活跃 binding
+    const binding = activeBinding.value
+    if (binding) {
+      if (settings.printerName !== undefined) binding.printerName = settings.printerName
+      if (settings.copies !== undefined) binding.copies = settings.copies
+      if (settings.offsetTop !== undefined) binding.offsetTop = settings.offsetTop
+      if (settings.offsetLeft !== undefined) binding.offsetLeft = settings.offsetLeft
+      if (settings.remotePreview !== undefined) binding.remotePreview = settings.remotePreview
+    }
     t.updatedAt = new Date().toISOString()
     syncStorage()
+  }
+
+  /** 设置当前活跃的 MAC 地址（决定使用哪个 binding 的打印机配置） */
+  function setActiveMacAddress(mac: string) {
+    activeMacAddress.value = mac
+  }
+
+  /** 添加或更新打印机绑定 */
+  function upsertBinding(binding: PrinterBinding) {
+    if (!activeTemplate.value) return
+    const bindings = activeTemplate.value.bindings
+    const idx = bindings.findIndex((b) => b.id === binding.id || (b.macAddress === binding.macAddress && b.templateId === binding.templateId))
+    if (idx >= 0) {
+      bindings.splice(idx, 1, binding)
+    } else {
+      bindings.push(binding)
+    }
+    activeTemplate.value.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
+  /** 删除打印机绑定 */
+  function removeBinding(bindingId: string) {
+    if (!activeTemplate.value) return
+    const idx = activeTemplate.value.bindings.findIndex((b) => b.id === bindingId)
+    if (idx >= 0) {
+      activeTemplate.value.bindings.splice(idx, 1)
+      activeTemplate.value.updatedAt = new Date().toISOString()
+      syncStorage()
+    }
   }
 
   /** 从后端 JSON 加载模板并设为活动模板 */
@@ -287,6 +330,8 @@ export const useTemplateStore = defineStore('template', () => {
     activeTemplate,
     activeLayout,
     printSettings,
+    activeBinding,
+    activeMacAddress,
     selectedFieldId,
     selectedField,
     createTemplate,
@@ -304,6 +349,9 @@ export const useTemplateStore = defineStore('template', () => {
     selectField,
     clearSelection,
     updatePrintSettings,
+    setActiveMacAddress,
+    upsertBinding,
+    removeBinding,
     loadTemplate,
     updateTemplateMeta,
   }

@@ -29,6 +29,7 @@ export { useTemplateStore } from './store/templateStore'
 export type {
   PrintTemplate,
   PrintSettings,
+  PrinterBinding,
   LayoutItem,
   LayoutRow,
   FieldType,
@@ -49,6 +50,8 @@ export {
   extractPrintSettings,
   serializeTemplate,
   deserializeTemplate,
+  serializeBinding,
+  deserializeBinding,
 } from './typings'
 
 // ── 场景系统 ──────────────────────────────────────────
