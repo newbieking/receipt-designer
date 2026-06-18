@@ -1,7 +1,7 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { PrintTemplate, LayoutItem, PrintSettings } from '../typings'
-import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings } from '../typings'
+import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings, deserializeTemplate } from '../typings'
 import { loadFromStorage, saveToStorage } from '../composables/useLocalStorage'
 import { getDefaultProps } from '../utils/fieldRegistry'
 import { getActiveScenario } from '../scenarios'
@@ -248,6 +248,39 @@ export const useTemplateStore = defineStore('template', () => {
     syncStorage()
   }
 
+  /** 从后端 JSON 加载模板并设为活动模板 */
+  function loadTemplate(json: any): PrintTemplate {
+    const template = deserializeTemplate(json)
+    const existing = templates.value.find((t) => t.id === template.id)
+    if (existing) {
+      Object.assign(existing, template)
+    } else {
+      templates.value.push(template)
+    }
+    activeTemplateId.value = template.id
+    syncStorage()
+    return template
+  }
+
+  type TemplateMetaFields = 'name' | 'templateCode' | 'module' | 'category' | 'subCategory' | 'sellerId' | 'isDefault' | 'sourceTemplateId' | 'remark'
+
+  /** 更新模板元数据字段 */
+  function updateTemplateMeta(meta: Partial<Pick<PrintTemplate, TemplateMetaFields>>) {
+    if (!activeTemplate.value) return
+    const t = activeTemplate.value
+    if (meta.name !== undefined) t.name = meta.name
+    if (meta.templateCode !== undefined) t.templateCode = meta.templateCode
+    if (meta.module !== undefined) t.module = meta.module
+    if (meta.category !== undefined) t.category = meta.category
+    if (meta.subCategory !== undefined) t.subCategory = meta.subCategory
+    if (meta.sellerId !== undefined) t.sellerId = meta.sellerId
+    if (meta.isDefault !== undefined) t.isDefault = meta.isDefault
+    if (meta.sourceTemplateId !== undefined) t.sourceTemplateId = meta.sourceTemplateId
+    if (meta.remark !== undefined) t.remark = meta.remark
+    t.updatedAt = new Date().toISOString()
+    syncStorage()
+  }
+
   return {
     templates,
     activeTemplateId,
@@ -271,5 +304,7 @@ export const useTemplateStore = defineStore('template', () => {
     selectField,
     clearSelection,
     updatePrintSettings,
+    loadTemplate,
+    updateTemplateMeta,
   }
 })

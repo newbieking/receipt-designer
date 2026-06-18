@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useTemplateStore } from '../../store/templateStore'
+import { serializeTemplate } from '../../typings'
 import PrinterSelector from '../print/PrinterSelector.vue'
 import PaperSettings from '../print/PaperSettings.vue'
 import PrintActions from '../print/PrintActions.vue'
@@ -11,6 +12,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   toggle: []
+  save: [payload: Record<string, any>]
 }>()
 
 const store = useTemplateStore()
@@ -21,33 +23,7 @@ const printSettings = computed(() => store.printSettings)
 const savePayload = computed(() => {
   const t = store.activeTemplate
   if (!t) return null
-  return {
-    templateId: t.id,
-    name: t.name,
-    templateCode: t.templateCode,
-    module: t.module,
-    version: t.version,
-    paperType: t.paperType,
-    paperWidth: t.paperWidth,
-    paperHeight: t.paperHeight,
-    orientation: t.orientation,
-    offsetTop: t.offsetTop,
-    offsetLeft: t.offsetLeft,
-    printerName: t.printerName,
-    copies: t.copies,
-    remotePreview: t.remotePreview,
-    remark: t.remark,
-    layout: t.layout.map((item) => ({
-      id: item.id,
-      type: item.type,
-      props: { ...item.props },
-      visible: item.visible,
-      rowId: item.rowId ?? null,
-      widthRatio: item.widthRatio ?? null,
-    })),
-    fieldCount: t.layout.length,
-    updatedAt: t.updatedAt,
-  }
+  return serializeTemplate(t)
 })
 
 function openSave() {
@@ -59,8 +35,8 @@ function closeSave() {
 }
 
 function handleSave() {
-  // TODO: POST savePayload.value to backend API
-  console.log('[Save] payload:', JSON.stringify(savePayload.value, null, 2))
+  if (!savePayload.value) return
+  emit('save', savePayload.value)
   showSaveDialog.value = false
 }
 

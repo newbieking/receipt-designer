@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  save: [template: PrintTemplate]
+  save: [payload: Record<string, any>]
   close: []
 }>()
 
@@ -99,7 +99,7 @@ defineExpose({ open, getTemplate })
     <aside class="panel-right">
       <PropertyPanel />
     </aside>
-    <BottomDock :expanded="dockExpanded" @toggle="dockExpanded = !dockExpanded" />
+    <BottomDock :expanded="dockExpanded" @toggle="dockExpanded = !dockExpanded" @save="(p) => emit('save', p)" />
   </div>
 </template>
 
