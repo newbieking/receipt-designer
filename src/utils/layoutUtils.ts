@@ -1,4 +1,4 @@
-﻿import type { LayoutItem, LayoutRow } from '@designer/types'
+﻿import type { LayoutItem, LayoutRow } from '../types'
 
 export function groupIntoRows(layout: LayoutItem[]): LayoutRow[] {
   const result: LayoutRow[] = []

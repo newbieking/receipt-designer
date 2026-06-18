@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useTemplateStore } from '@designer/stores/templateStore'
+import { useTemplateStore } from '../../src/stores/templateStore'
 
 describe('Integration: Multi-Template CRUD', () => {
   beforeEach(() => {

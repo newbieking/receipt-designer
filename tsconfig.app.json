@@ -5,9 +5,6 @@
     "types": ["vite/client"],
     "strict": true,
     "baseUrl": ".",
-    "paths": {
-      "@designer/*": ["src/*"]
-    },
 
     /* Linting */
     "noUnusedLocals": true,

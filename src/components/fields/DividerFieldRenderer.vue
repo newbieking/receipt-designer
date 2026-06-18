@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem } from '@designer/types'
+import type { LayoutItem } from '../../types'
 
 defineProps<{
   item: LayoutItem

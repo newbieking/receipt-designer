@@ -1,5 +1,5 @@
-﻿import type { ScenarioFieldRegistration } from '@designer/types/scenario'
-import type { FieldValueData } from '@designer/types'
+﻿import type { ScenarioFieldRegistration } from '../../types/scenario'
+import type { FieldValueData } from '../../types'
 import { defaultMockItems } from './mock-data'
 
 function escapeHTML(str: string): string {

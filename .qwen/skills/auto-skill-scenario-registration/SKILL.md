@@ -2,7 +2,7 @@
 name: scenario-registration
 description: Separate generic template designer framework from business-specific scenarios using ScenarioProvider interface, provide/inject, and module-level singleton for utility functions.
 source: auto-skill
-extracted_at: '2026-06-17T07:54:31.673Z'
+extracted_at: '2026-06-18T05:30:00.000Z'
 ---
 
 ## When to Use
@@ -12,6 +12,7 @@ When a visual template designer needs to support multiple business domains (dini
 - Business-specific field types (dishTable, invoiceTable) registered per scenario
 - Business-specific mock data, field groups, default templates, renderers, editors
 - Clean separation so adding a new scenario doesn't touch generic framework code
+- Business scenarios defined by the HOST project, not bundled in the library
 
 ## Architecture
 
@@ -22,7 +23,8 @@ src/
     field-config.ts       # Generic field defaults/schema only
     scenario.ts           # ScenarioProvider interface
   scenarios/
-    index.ts              # Singleton + provide/inject + resolveFieldValue
+    index.ts              # Framework: singleton + provide/inject + resolveFieldValue
+  business/               # Business scenarios (defined by host, not library)
     dining/
       index.ts            # ScenarioProvider assembly
       field-types.ts      # dishTable registration
@@ -41,9 +43,10 @@ src/
       FieldLibrary.vue    # fieldGroups from getScenarioFieldGroups()
   stores/
     templateStore.ts      # defaultLayout from getActiveScenario()
-  main.ts                 # registerScenario() + registerField() for scenario types
-  App.vue                 # provideScenario()
+  index.ts                # Framework API only (no business exports)
 ```
+
+**Key**: `business/` directory contains scenario implementations. When embedding in a host project (e.g., ql-pms-pc monorepo), `business/` moves to the host's codebase. The library only exports framework code from `scenarios/index.ts` + `types/scenario.ts`.
 
 ## Step 1 — ScenarioProvider Interface
 

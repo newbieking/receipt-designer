@@ -1,4 +1,4 @@
-﻿import type { StorageData } from '@designer/types'
+﻿import type { StorageData } from '../types'
 
 const STORAGE_KEY = 'receipt-designer-data'
 const CURRENT_VERSION = 1

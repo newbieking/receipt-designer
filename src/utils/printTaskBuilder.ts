@@ -1,6 +1,6 @@
-﻿import type { LayoutItem, PrintSettings } from '@designer/types'
+﻿import type { LayoutItem, PrintSettings } from '../types'
 import { generatePrintHTML } from './generatePrintHTML'
-import { createPrintTask, getLODOP, buildTaskOptions } from '@designer/adapters/clodop'
+import { createPrintTask, getLODOP, buildTaskOptions } from '../adapters/clodop'
 import { PRINTABLE_MARGIN } from './constants'
 
 export function previewPrint(

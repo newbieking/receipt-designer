@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
-import type { LayoutItem } from '@designer/types'
+import type { LayoutItem } from '../../types'
 
 const props = defineProps<{
   item: LayoutItem

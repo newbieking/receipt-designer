@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import DesignerLayout from '@designer/components/layout/DesignerLayout.vue'
+import DesignerLayout from './components/layout/DesignerLayout.vue'
 </script>
 
 <template>

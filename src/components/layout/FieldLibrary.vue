@@ -1,9 +1,9 @@
 ﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
-import { getScenarioFieldGroups } from '@designer/scenarios'
-import type { BusinessFieldDef } from '@designer/types/scenario'
-import { useTemplateStore } from '@designer/stores/templateStore'
-import { useDragAndDrop } from '@designer/composables/useDragAndDrop'
+import { getScenarioFieldGroups } from '../../scenarios'
+import type { BusinessFieldDef } from '../../types/scenario'
+import { useTemplateStore } from '../../stores/templateStore'
+import { useDragAndDrop } from '../../composables/useDragAndDrop'
 
 const store = useTemplateStore()
 const { startLibraryDrag } = useDragAndDrop()

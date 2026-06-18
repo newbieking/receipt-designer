@@ -1,7 +1,7 @@
 ﻿import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import DividerFieldRenderer from '@designer/components/fields/DividerFieldRenderer.vue'
-import type { LayoutItem } from '@designer/types'
+import DividerFieldRenderer from '../../../src/components/fields/DividerFieldRenderer.vue'
+import type { LayoutItem } from '../../../src/types'
 
 const baseItem: LayoutItem = {
   id: 'test-div-1',

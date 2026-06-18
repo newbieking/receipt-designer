@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem } from '@designer/types'
-import RadioGroup from '@designer/components/common/RadioGroup.vue'
-import SwitchToggle from '@designer/components/common/SwitchToggle.vue'
+import type { LayoutItem } from '../../types'
+import RadioGroup from '../common/RadioGroup.vue'
+import SwitchToggle from '../common/SwitchToggle.vue'
 
 defineProps<{
   item: LayoutItem

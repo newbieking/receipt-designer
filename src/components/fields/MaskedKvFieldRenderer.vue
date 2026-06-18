@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem } from '@designer/types'
-import { resolveFieldValue } from '@designer/utils/fieldRegistry'
-import { maskValue } from '@designer/utils/maskUtils'
+import type { LayoutItem } from '../../types'
+import { resolveFieldValue } from '../../utils/fieldRegistry'
+import { maskValue } from '../../utils/maskUtils'
 
 const props = defineProps<{
   item: LayoutItem

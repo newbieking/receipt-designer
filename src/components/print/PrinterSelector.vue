@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { onMounted } from 'vue'
-import { useCLODOP } from '@designer/composables/useCLODOP'
+import { useCLODOP } from '../../composables/useCLODOP'
 
 const { printers, isAvailable, isLoading, isLoadingScript, loadError, loadPrinters, initCLODOP } = useCLODOP()
 

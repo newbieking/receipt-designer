@@ -1,6 +1,6 @@
 ﻿import type { DropAction } from './dropRules'
-import type { LayoutItem } from '@designer/types'
-import { getDefaultProps } from '@designer/utils/fieldRegistry'
+import type { LayoutItem } from '../types'
+import { getDefaultProps } from './fieldRegistry'
 
 interface DropStore {
   insertAtPosition: (item: LayoutItem, targetRow: number, targetCol: number, joinRow: boolean) => void

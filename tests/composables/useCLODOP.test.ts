@@ -1,5 +1,5 @@
 ﻿import { describe, it, expect, beforeEach } from 'vitest'
-import { useCLODOP } from '@designer/composables/useCLODOP'
+import { useCLODOP } from '../../src/composables/useCLODOP'
 
 describe('useCLODOP', () => {
   beforeEach(() => {

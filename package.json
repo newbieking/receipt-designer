@@ -1,8 +1,17 @@
 {
-  "name": "receipt-designer",
-  "private": true,
+  "name": "@ql/receipt-designer",
   "version": "0.1.0",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./scenarios": "./src/scenarios/index.ts",
+    "./business/*": "./src/business/*/index.ts"
+  },
+  "typesVersions": {
+    "*": {
+      "*": ["./src/*"]
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",

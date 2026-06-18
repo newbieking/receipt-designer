@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem } from '@designer/types'
-import { resolveFieldValue } from '@designer/utils/fieldRegistry'
+import type { LayoutItem } from '../../types'
+import { resolveFieldValue } from '../../utils/fieldRegistry'
 
 defineProps<{
   item: LayoutItem

@@ -1,6 +1,6 @@
-﻿import type { FieldRegistration, LayoutItem, FieldValueData } from '@designer/types'
-import { fieldDefaults, fieldSchemas } from '@designer/types/field-config'
-import { resolveFieldValue } from '@designer/scenarios'
+﻿import type { FieldRegistration, LayoutItem, FieldValueData } from '../types'
+import { fieldDefaults, fieldSchemas } from '../types/field-config'
+import { resolveFieldValue } from '../scenarios'
 import { maskValue } from './maskUtils'
 
 export { resolveFieldValue }

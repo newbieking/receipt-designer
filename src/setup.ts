@@ -10,7 +10,7 @@
  * import { createApp } from 'vue'
  * import { createPinia } from 'pinia'
  * import { setupDesigner, DesignerLayout } from 'receipt-designer'
- * import { diningScenario } from '@designer/business/dining'
+ * import { diningScenario } from './business/dining'
  *
  * const app = createApp(App)
  * app.use(createPinia())
@@ -19,9 +19,9 @@
  * ```
  */
 import type { App } from 'vue'
-import type { ScenarioProvider } from '@designer/types/scenario'
-import { registerScenario } from '@designer/scenarios'
-import { registerField } from '@designer/utils/fieldRegistry'
+import type { ScenarioProvider } from './types/scenario'
+import { registerScenario } from './scenarios'
+import { registerField } from './utils/fieldRegistry'
 
 export interface DesignerSetupOptions {
   app: App

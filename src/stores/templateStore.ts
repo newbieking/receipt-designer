@@ -1,11 +1,11 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { PrintTemplate, LayoutItem, PrintSettings } from '@designer/types'
-import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings } from '@designer/types'
-import { loadFromStorage, saveToStorage } from '@designer/composables/useLocalStorage'
-import { getDefaultProps } from '@designer/utils/fieldRegistry'
-import { getActiveScenario } from '@designer/scenarios'
-import { groupIntoRows, getFlatIndex } from '@designer/utils/layoutUtils'
+import type { PrintTemplate, LayoutItem, PrintSettings } from '../types'
+import { defaultPrintSettings, createDefaultPrintTemplate, extractPrintSettings } from '../types'
+import { loadFromStorage, saveToStorage } from '../composables/useLocalStorage'
+import { getDefaultProps } from '../utils/fieldRegistry'
+import { getActiveScenario } from '../scenarios'
+import { groupIntoRows, getFlatIndex } from '../utils/layoutUtils'
 
 export const useTemplateStore = defineStore('template', () => {
   const storage = loadFromStorage()

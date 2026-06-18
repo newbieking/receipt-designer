@@ -11,9 +11,9 @@
  *   printHtml(pageSpec, top, left, printNum, template, printerName, boolPreview, strHtm)
  */
 
-import type { PrintSettings } from '@designer/types'
-import { useCLODOP } from '@designer/composables/useCLODOP'
-import { PRINTABLE_MARGIN } from '@designer/utils/constants'
+import type { PrintSettings } from '../types'
+import { useCLODOP } from '../composables/useCLODOP'
+import { PRINTABLE_MARGIN } from '../utils/constants'
 
 // ── 外部 LODOP 注入 ──────────────────────────────────
 // 宿主项目可通过 setExternalLODOP() 注入已有的 LODOP 实例

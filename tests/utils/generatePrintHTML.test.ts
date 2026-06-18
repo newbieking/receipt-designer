@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect } from 'vitest'
-import { generatePrintHTML } from '@designer/utils/generatePrintHTML'
-import type { LayoutItem } from '@designer/types'
+import { generatePrintHTML } from '../../src/utils/generatePrintHTML'
+import type { LayoutItem } from '../../src/types'
 
 describe('generatePrintHTML', () => {
   it('returns a single div container', () => {

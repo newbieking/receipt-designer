@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
-import type { LayoutItem, PrintSettings } from '@designer/types'
-import { useCLODOP } from '@designer/composables/useCLODOP'
-import { previewPrint, directPrint } from '@designer/utils/printTaskBuilder'
+import type { LayoutItem, PrintSettings } from '../../types'
+import { useCLODOP } from '../../composables/useCLODOP'
+import { previewPrint, directPrint } from '../../utils/printTaskBuilder'
 
 const props = defineProps<{
   layout: LayoutItem[]
