@@ -2,95 +2,94 @@
 
 ## 1. 复制文件
 
-将 `packages/designer/src/` 复制到 `ql-pms-pc/packages/receipt-designer/src/`。
-
 ```bash
 xcopy D:\repo\receipt-designer\packages\designer D:\code\ql-pms-pc\packages\receipt-designer\ /E /I
 ```
 
-需同步复制的文件：
-- `packages/designer/package.json`
-- `packages/designer/tsconfig.json`
+包含：`package.json`、`tsconfig.json`、`src/`、`tests/`
 
-## 2. 宿主 package.json 添加依赖
+## 2. 宿主配置
 
+**package.json** — 添加依赖：
 ```json
-// ql-pms-pc/package.json dependencies
 "@ql/receipt-designer": "workspace:^"
 ```
 
-然后执行 `pnpm install`。
+**vite.config.ts** — 无需修改（workspace 符号链接自动解析）
 
-## 3. 宿主 vite.config.ts
+**main.ts** — 无需修改（DesignerLayout 通过 props 自初始化）
 
-**无需修改**。`@ql/receipt-designer` 通过 pnpm workspace 符号链接自动解析。
+执行 `pnpm install`。
 
-## 4. 宿主 main.ts
-
-**无需修改**。DesignerLayout 通过 props 自初始化。
-
-## 5. 创建业务场景文件
-
-在宿主 print-setting 目录下创建场景定义：
+## 3. 创建业务场景文件
 
 ```
 ql-pms-pc/src/views/setting/general/print-setting/
 ├── pos/
-│   ├── index.vue                    ← 替换为使用 DesignerLayout
+│   ├── index.vue                    ← 使用 DesignerLayout
 │   └── scenarios/
 │       └── dining.ts                ← POS 餐饮场景定义
 └── accom/
-    ├── index.vue                    ← 未来住宿场景
+    ├── index.vue
     └── scenarios/
         └── accom.ts                 ← 住宿场景定义
 ```
 
-场景文件参考：`D:\repo\receipt-designer\apps\playground\src\scenarios\dining\`
+参考实现：`apps/playground/src/scenarios/dining/`
 
-## 6. POS 页面集成示例
+## 4. POS 页面集成示例
 
 ```vue
 <!-- pos/index.vue -->
 <script setup lang="ts">
 import { ref } from 'vue'
-import { NDrawer, NDrawerContent, NButton, NSpace } from 'naive-ui'
-import { DesignerLayout, setExternalLODOP, serializeTemplate } from '@ql/receipt-designer'
+import { NDrawer, NDrawerContent, NSpace } from 'naive-ui'
+import { DesignerLayout, setExternalLODOP } from '@ql/receipt-designer'
 import { diningScenario } from './scenarios/dining'
 import { getLodop } from '@/utils/lodop'
-// import { editTemplate, getTemplateById } from '@/service/api/resource/print/print-template'
 
 const designerRef = ref()
 const drawerVisible = ref(false)
+const currentMac = ref('')
 
-async function handleEdit(templateId: string, templateCode: string) {
-  drawerVisible.value = true
-  // 注入宿主 CLODOP
+async function initCLODOP() {
   const LODOP = await getLodop()
   setExternalLODOP(LODOP)
-  // 加载模板数据
-  // const data = await getTemplateById(templateId, templateCode, macAddress, pageSpec)
-  // designerRef.value?.loadTemplate(data)
-  designerRef.value?.open(templateId, templateCode)
+  currentMac.value = await getMacAddress()
 }
 
+// 模板列表 → "设置"按钮
+async function handleEdit(templateId: string) {
+  await initCLODOP()
+  drawerVisible.value = true
+  // 从后端加载模板详情（含 bindings）
+  // const data = await postTemplateDetail(templateId)
+  // designerRef.value?.loadTemplate(data)
+  // designerRef.value?.setActiveMacAddress(currentMac.value)
+  designerRef.value?.open(templateId)
+}
+
+// 模板列表 → "新增模板"按钮
 function handleCreate() {
   drawerVisible.value = true
   designerRef.value?.open()
 }
 
+// DesignerLayout @save 事件 — payload 已由 serializeTemplate 序列化
 async function handleSave(payload: Record<string, any>) {
-  // payload 已由 serializeTemplate 序列化，直接 POST
-  // await editTemplate(payload)
+  // POST /print/template/save
+  // await postTemplateSave(payload)
   console.log('Save payload:', payload)
   drawerVisible.value = false
 }
 </script>
 
 <template>
-  <n-drawer :show="drawerVisible" width="90vw" @update:show="(v) => { if (!v) drawerVisible = false }">
+  <n-drawer :show="drawerVisible" width="90vw"
+    @update:show="(v: boolean) => { if (!v) drawerVisible = false }">
     <n-drawer-content :native-scrollbar="false" closable>
       <template #header>
-        <n-space>
+        <n-space align="center">
           <span>打印模板设计</span>
         </n-space>
       </template>
@@ -104,22 +103,85 @@ async function handleSave(payload: Record<string, any>) {
 </template>
 ```
 
-## 7. API 对接清单
+## 5. API 对接清单
 
-| 接口 | 对应 store 方法 | 说明 |
-|------|----------------|------|
-| `GET /print-template/:id` | `store.loadTemplate(json)` | 加载后端模板到 store |
-| `POST /print-template/save` | `@save` 事件 payload | serializeTemplate 输出直接 POST |
-| `POST /print-template/fork` | 宿主自行实现 | 基于预设创建副本 |
-| `POST /print-template/reset` | 宿主自行实现 | 重置为预设 |
-| `GET /print-template/list` | 宿主自行实现 | 模板列表（含预设） |
-| `DELETE /print-template/:id` | `store.deleteTemplate(id)` | 仅删除本地，需同步调 API |
+> 所有接口统一 POST 方法，sellerId 从登录态获取无需传递。
+
+### 模板 CRUD
+
+| 接口 | 说明 | 前端对接方式 |
+|------|------|-------------|
+| `POST /print/template/list` | 模板列表 | 宿主自行实现 |
+| `POST /print/template/detail/{id}` | 模板详情（含 bindings） | 响应传入 `store.loadTemplate(json)` |
+| `POST /print/template/save` | 保存模板（仅模板字段，不含打印机） | `@save` 事件 payload 直接 POST |
+| `POST /print/template/delete/{id}` | 删除模板 | `store.deleteTemplate(id)` + POST |
+| `POST /print/template/fork` | 基于预设创建副本 | 宿主自行实现 |
+| `POST /print/template/reset` | 重置为预设 | 宿主自行实现 |
+
+### 打印机绑定
+
+| 接口 | 说明 | 前端对接方式 |
+|------|------|-------------|
+| `POST /print/template/binding/save` | 保存绑定 | `serializeBinding(binding)` + POST |
+| `POST /print/template/binding/delete/{id}` | 删除绑定 | `store.removeBinding(id)` + POST |
+| `POST /print/template/binding/list` | 绑定列表 | 响应传入 `deserializeBinding()` |
+
+### 运行时
+
+| 接口 | 说明 |
+|------|------|
+| `POST /print/template/print-data` | 获取打印数据（模板+绑定合并） |
+| `POST /print/template/code` | 获取模板代码枚举 |
+| `POST /print/template/widgets` | 获取模板组件 |
+
+## 6. 数据模型
+
+### 三表架构
+
+```
+print_template 1 ──── N print_template_layout
+print_template 1 ──── N print_template_printer_binding (按 MAC 独立)
+```
+
+### 前端类型
+
+| 类型 | 说明 |
+|------|------|
+| `PrintTemplate` | 模板数据（含 `bindings[]`） |
+| `PrinterBinding` | 单个 MAC 的打印机配置 |
+| `PrintSettings` | 合并：纸张(模板) + 打印机(活跃 binding) |
+
+### PrintSettings 派生逻辑
+
+```
+PrintSettings = extractPrintSettings(template, activeBinding)
+  ├─ paperType, paperWidth, paperHeight, lodopName, orientation ← 来自模板
+  └─ printerName, copies, offsetTop, offsetLeft, remotePreview ← 来自 activeBinding
+```
+
+`activeBinding` 由 `store.activeMacAddress` 决定，宿主需在打开模板后调用：
+```ts
+store.setActiveMacAddress(currentMacAddress)
+```
+
+## 7. Store API 速查
+
+| 方法 | 说明 |
+|------|------|
+| `open(templateId?, templateCode?)` | 打开设计器（DesignerLayout exposed） |
+| `loadTemplate(json)` | 从后端 JSON 加载模板+bindings |
+| `setActiveMacAddress(mac)` | 设置当前 MAC（决定 activeBinding） |
+| `updatePrintSettings(settings)` | 纸张→模板，打印机→activeBinding |
+| `updateTemplateMeta(meta)` | 更新 category/subCategory/sellerId 等 |
+| `upsertBinding(binding)` | 添加或更新打印机绑定 |
+| `removeBinding(id)` | 删除打印机绑定 |
+| `deleteTemplate(id)` | 删除模板（本地） |
 
 ## 8. 验证步骤
 
-1. `pnpm install` — 确认 workspace 链接成功
-2. `pnpm dev` — 确认 playground 正常启动
-3. 在宿主 POS 页面点击"新增模板" — DesignerLayout 打开
-4. 拖拽字段编辑布局 — 预览面板实时更新
-5. 点击"保存模板" — 确认 emit 的 payload 包含所有 API 字段
-6. 点击"打印预览" — CLODOP 预览正常（需安装 CLODOP）
+1. `pnpm install` — workspace 链接成功
+2. `pnpm dev` — playground 正常启动
+3. 点击"新增模板" — DesignerLayout 打开，可拖拽编辑
+4. 点击"保存模板" — `@save` payload 包含 `templateName`、`layout[]`、`category` 等
+5. 点击"打印预览" — CLODOP 预览正常
+6. 切换 MAC 地址 — 打印机设置自动切换到对应 binding
