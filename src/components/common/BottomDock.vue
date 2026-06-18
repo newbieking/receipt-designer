@@ -1,9 +1,9 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useTemplateStore } from '@/stores/templateStore'
-import PrinterSelector from '@/components/print/PrinterSelector.vue'
-import PaperSettings from '@/components/print/PaperSettings.vue'
-import PrintActions from '@/components/print/PrintActions.vue'
+import { useTemplateStore } from '@designer/stores/templateStore'
+import PrinterSelector from '@designer/components/print/PrinterSelector.vue'
+import PaperSettings from '@designer/components/print/PaperSettings.vue'
+import PrintActions from '@designer/components/print/PrintActions.vue'
 
 const props = defineProps<{
   expanded: boolean

@@ -1,16 +1,16 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, provide, onMounted, type App } from 'vue'
 import FieldLibrary from './FieldLibrary.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import PropertyPanel from './PropertyPanel.vue'
-import TemplateSelector from '@/components/common/TemplateSelector.vue'
-import BottomDock from '@/components/common/BottomDock.vue'
-import { registerScenario, provideScenario, getActiveScenario, SCENARIO_KEY } from '@/scenarios'
-import { registerField } from '@/utils/fieldRegistry'
-import { useTemplateStore } from '@/stores/templateStore'
-import { setExternalLODOP } from '@/adapters/clodop'
-import type { ScenarioProvider } from '@/types/scenario'
-import type { PrintTemplate } from '@/types'
+import TemplateSelector from '@designer/components/common/TemplateSelector.vue'
+import BottomDock from '@designer/components/common/BottomDock.vue'
+import { registerScenario, provideScenario, getActiveScenario, SCENARIO_KEY } from '@designer/scenarios'
+import { registerField } from '@designer/utils/fieldRegistry'
+import { useTemplateStore } from '@designer/stores/templateStore'
+import { setExternalLODOP } from '@designer/adapters/clodop'
+import type { ScenarioProvider } from '@designer/types/scenario'
+import type { PrintTemplate } from '@designer/types'
 
 const props = withDefaults(defineProps<{
   /** 宿主 Pinia 实例（如已安装可不传） */

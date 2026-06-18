@@ -1,5 +1,5 @@
-import { ref, computed } from 'vue'
-import type { FieldType } from '@/types'
+﻿import { ref, computed } from 'vue'
+import type { FieldType } from '@designer/types'
 
 const DEAD_ZONE = 5    // px — hysteresis band around row midpoints
 

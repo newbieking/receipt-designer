@@ -1,4 +1,4 @@
-import type { LayoutItem, PrintSettings, FieldValueData } from '@/types'
+﻿import type { LayoutItem, PrintSettings, FieldValueData } from '@designer/types'
 import { groupIntoRows } from './layoutUtils'
 import { toInlineHTML } from './fieldRegistry'
 

@@ -1,4 +1,4 @@
-import type { ScenarioProvider } from '@/types/scenario'
+﻿import type { ScenarioProvider } from '@designer/types/scenario'
 import { dishTableFieldType } from './field-types'
 import { getBusinessFieldGroups } from './business-fields'
 import { defaultMockItems, mockDataSources } from './mock-data'

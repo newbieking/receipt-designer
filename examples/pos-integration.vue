@@ -14,10 +14,14 @@ import { NButton, NCard, NDataTable, NSpace, NDrawer, NPopconfirm } from 'naive-
 import type { DataTableColumns } from 'naive-ui'
 
 // ── Receipt Designer 组件 ────────────────────────────
-// 实际集成时改为从包路径导入:
-//   import { DesignerLayout } from 'receipt-designer'
+// 实际集成时从 @ql/receipt-designer 导入:
+//   import { DesignerLayout } from '@ql/receipt-designer'
 import DesignerLayout from '@/components/layout/DesignerLayout.vue'
-import { diningScenario } from '@/scenarios/dining'
+
+// ── 业务场景（由宿主项目定义） ──────────────────────
+// 实际集成时从宿主的业务目录导入:
+//   import { diningScenario } from './scenarios/dining'
+import { diningScenario } from '@/business/dining'
 
 // ── 宿主项目依赖（根据实际路径调整） ────────────────
 // import { getLodop } from '@/utils/lodop'

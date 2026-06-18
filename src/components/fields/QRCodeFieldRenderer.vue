@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, watch, nextTick, computed } from 'vue'
 import { NQrCode } from 'naive-ui'
-import type { LayoutItem } from '@/types'
-import { resolveFieldValue } from '@/utils/fieldRegistry'
+import type { LayoutItem } from '@designer/types'
+import { resolveFieldValue } from '@designer/utils/fieldRegistry'
 
 const props = defineProps<{
   item: LayoutItem

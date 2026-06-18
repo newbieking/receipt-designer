@@ -168,6 +168,7 @@ export const diningScenario: ScenarioProvider = {
 
 ## Step 5 — Registration at Startup
 
+**Option A: Host modifies main.ts (invasive)**
 ```ts
 // src/main.ts
 import { registerScenario } from './scenarios'
@@ -190,6 +191,16 @@ import { diningScenario } from '@/scenarios/dining'
 provideScenario(diningScenario)
 </script>
 ```
+
+**Option B: Self-initializing component (non-invasive, preferred for embedding)**
+
+DesignerLayout handles registration internally via props — host does NOT modify main.ts:
+```vue
+<!-- Host page -->
+<DesignerLayout :scenario="diningScenario" ref="ref" />
+```
+
+See `auto-skill-non-invasive-component-integration` for full pattern.
 
 ## Step 6 — Framework Merges Scenario Maps
 

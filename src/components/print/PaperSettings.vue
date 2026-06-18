@@ -1,6 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import type { PrintSettings } from '@/types'
+import type { PrintSettings } from '@designer/types'
 
 const props = defineProps<{
   settings: PrintSettings

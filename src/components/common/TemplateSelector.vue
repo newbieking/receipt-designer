@@ -1,6 +1,6 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref } from 'vue'
-import { useTemplateStore } from '@/stores/templateStore'
+import { useTemplateStore } from '@designer/stores/templateStore'
 
 const store = useTemplateStore()
 const editingId = ref<string | null>(null)

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+﻿import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useTemplateStore } from '@/stores/templateStore'
-import { loadFromStorage } from '@/composables/useLocalStorage'
+import { useTemplateStore } from '@designer/stores/templateStore'
+import { loadFromStorage } from '@designer/composables/useLocalStorage'
 
 describe('Integration: Save/Load', () => {
   beforeEach(() => {

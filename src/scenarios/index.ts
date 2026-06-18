@@ -1,6 +1,6 @@
-import { provide, inject, type Component } from 'vue'
-import type { ScenarioProvider, ScenarioFieldRegistration, BusinessFieldGroup } from '@/types/scenario'
-import type { LayoutItem, FieldValueData } from '@/types'
+﻿import { provide, inject, type Component } from 'vue'
+import type { ScenarioProvider, ScenarioFieldRegistration, BusinessFieldGroup } from '@designer/types/scenario'
+import type { LayoutItem, FieldValueData } from '@designer/types'
 
 export const SCENARIO_KEY = Symbol('scenario')
 

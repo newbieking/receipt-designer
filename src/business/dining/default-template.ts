@@ -1,5 +1,5 @@
-import type { LayoutItem } from '@/types'
-import { getDefaultProps } from '@/utils/fieldRegistry'
+﻿import type { LayoutItem } from '@designer/types'
+import { getDefaultProps } from '@designer/utils/fieldRegistry'
 
 export function createDiningDefaultLayout(): LayoutItem[] {
   return [

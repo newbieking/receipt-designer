@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+﻿import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useTemplateStore } from '@/stores/templateStore'
-import { generatePrintHTML } from '@/utils/generatePrintHTML'
+import { useTemplateStore } from '@designer/stores/templateStore'
+import { generatePrintHTML } from '@designer/utils/generatePrintHTML'
 
 describe('Integration: Print Export', () => {
   beforeEach(() => {

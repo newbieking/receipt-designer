@@ -1,14 +1,14 @@
-<script setup lang="ts">
-import { useTemplateStore } from '@/stores/templateStore'
-import { getScenarioEditorMap } from '@/scenarios'
-import TextPropertyEditor from '@/components/editors/TextPropertyEditor.vue'
-import KvPropertyEditor from '@/components/editors/KvPropertyEditor.vue'
-import MaskedKvPropertyEditor from '@/components/editors/MaskedKvPropertyEditor.vue'
-import DividerPropertyEditor from '@/components/editors/DividerPropertyEditor.vue'
-import ImagePropertyEditor from '@/components/editors/ImagePropertyEditor.vue'
-import QRCodePropertyEditor from '@/components/editors/QRCodePropertyEditor.vue'
-import TablePropertyEditor from '@/components/editors/TablePropertyEditor.vue'
-import KvListPropertyEditor from '@/components/editors/KvListPropertyEditor.vue'
+﻿<script setup lang="ts">
+import { useTemplateStore } from '@designer/stores/templateStore'
+import { getScenarioEditorMap } from '@designer/scenarios'
+import TextPropertyEditor from '@designer/components/editors/TextPropertyEditor.vue'
+import KvPropertyEditor from '@designer/components/editors/KvPropertyEditor.vue'
+import MaskedKvPropertyEditor from '@designer/components/editors/MaskedKvPropertyEditor.vue'
+import DividerPropertyEditor from '@designer/components/editors/DividerPropertyEditor.vue'
+import ImagePropertyEditor from '@designer/components/editors/ImagePropertyEditor.vue'
+import QRCodePropertyEditor from '@designer/components/editors/QRCodePropertyEditor.vue'
+import TablePropertyEditor from '@designer/components/editors/TablePropertyEditor.vue'
+import KvListPropertyEditor from '@designer/components/editors/KvListPropertyEditor.vue'
 
 const store = useTemplateStore()
 

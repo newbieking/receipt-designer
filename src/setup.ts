@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Designer 初始化入口
  *
  * 嵌入到宿主项目时，调用 setupDesigner() 注册场景和字段类型。
@@ -10,7 +10,7 @@
  * import { createApp } from 'vue'
  * import { createPinia } from 'pinia'
  * import { setupDesigner, DesignerLayout } from 'receipt-designer'
- * import { diningScenario } from 'receipt-designer/scenarios/dining'
+ * import { diningScenario } from '@designer/business/dining'
  *
  * const app = createApp(App)
  * app.use(createPinia())
@@ -19,9 +19,9 @@
  * ```
  */
 import type { App } from 'vue'
-import type { ScenarioProvider } from '@/types/scenario'
-import { registerScenario } from '@/scenarios'
-import { registerField } from '@/utils/fieldRegistry'
+import type { ScenarioProvider } from '@designer/types/scenario'
+import { registerScenario } from '@designer/scenarios'
+import { registerField } from '@designer/utils/fieldRegistry'
 
 export interface DesignerSetupOptions {
   app: App

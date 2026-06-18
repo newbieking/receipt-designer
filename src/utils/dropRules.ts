@@ -1,5 +1,5 @@
-import type { LayoutItem, LayoutRow } from '@/types'
-import type { DragResult } from '@/composables/useDragAndDrop'
+﻿import type { LayoutItem, LayoutRow } from '@designer/types'
+import type { DragResult } from '@designer/composables/useDragAndDrop'
 import { groupIntoRows } from './layoutUtils'
 
 // ── Action descriptors ──────────────────────────────────

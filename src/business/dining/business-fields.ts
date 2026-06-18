@@ -1,4 +1,4 @@
-import type { BusinessFieldDef, BusinessFieldGroup } from '@/types/scenario'
+﻿import type { BusinessFieldDef, BusinessFieldGroup } from '@designer/types/scenario'
 
 const businessFields: BusinessFieldDef[] = [
   // ── 基础信息 ──────────────────────────────────

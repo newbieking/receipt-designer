@@ -1,4 +1,4 @@
-/**
+﻿/**
  * CLODOP 适配层
  *
  * 统一的 CLODOP 打印服务入口。
@@ -11,9 +11,9 @@
  *   printHtml(pageSpec, top, left, printNum, template, printerName, boolPreview, strHtm)
  */
 
-import type { PrintSettings } from '@/types'
-import { useCLODOP } from '@/composables/useCLODOP'
-import { PRINTABLE_MARGIN } from '@/utils/constants'
+import type { PrintSettings } from '@designer/types'
+import { useCLODOP } from '@designer/composables/useCLODOP'
+import { PRINTABLE_MARGIN } from '@designer/utils/constants'
 
 // ── 外部 LODOP 注入 ──────────────────────────────────
 // 宿主项目可通过 setExternalLODOP() 注入已有的 LODOP 实例

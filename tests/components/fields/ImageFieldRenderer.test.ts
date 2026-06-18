@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+﻿import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import ImageFieldRenderer from '@/components/fields/ImageFieldRenderer.vue'
-import type { LayoutItem } from '@/types'
+import ImageFieldRenderer from '@designer/components/fields/ImageFieldRenderer.vue'
+import type { LayoutItem } from '@designer/types'
 
 const baseItem: LayoutItem = {
   id: 'test-img-1',

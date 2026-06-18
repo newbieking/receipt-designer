@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { useDragAndDrop } from '@/composables/useDragAndDrop'
+﻿import { describe, it, expect, beforeEach } from 'vitest'
+import { useDragAndDrop } from '@designer/composables/useDragAndDrop'
 
 describe('useDragAndDrop', () => {
   beforeEach(() => {

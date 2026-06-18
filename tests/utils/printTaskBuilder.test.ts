@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { buildPrintTask, previewPrint, directPrint } from '@/utils/printTaskBuilder'
-import type { LayoutItem, PrintSettings } from '@/types'
-import { defaultPrintSettings } from '@/types'
+﻿import { describe, it, expect, beforeEach } from 'vitest'
+import { buildPrintTask, previewPrint, directPrint } from '@designer/utils/printTaskBuilder'
+import type { LayoutItem, PrintSettings } from '@designer/types'
+import { defaultPrintSettings } from '@designer/types'
 
 const mockLayout: LayoutItem[] = [
   { id: '1', type: 'text', props: { content: 'Test', fontSize: 14, color: '#000', align: 'left', bold: false, marginTop: 0, marginBottom: 0 }, visible: true },
